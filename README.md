@@ -21,6 +21,6 @@ npm run dev
 Abrir la dirección local indicada en la terminal. Para comprobar el código: `npm run lint` y `npm run build`.
 
 ## Estado y alcance
-Este incremento contiene navegación y pantallas preliminares; aún no demuestra una venta funcional. Se prevé añadir un escenario de venta fraccionada con datos ficticios, actualización de stock y validación de cantidades. La evaluación futura comprobará navegación, cálculo de cantidades y rechazo de ventas sin stock. No existe autenticación real, base de datos conectada, pronóstico validado ni integración Gemini. No introducir información real.
+El prototipo contiene navegación, pantallas preliminares y un catálogo interactivo con siete productos ficticios, búsqueda y filtros por especie, categoría y disponibilidad. El catálogo utiliza una fuente de datos tipada en `frontend/src/mocks/products.ts`; aún no demuestra una venta funcional. Se prevé añadir un escenario de venta fraccionada con datos ficticios, actualización de stock y validación de cantidades. La evaluación futura comprobará navegación, cálculo de cantidades y rechazo de ventas sin stock. No existe autenticación real, base de datos conectada, pronóstico validado ni integración Gemini. No introducir información real.
 
 Supabase, PostgreSQL, Gemini y Docker se contemplan para etapas posteriores. Véase CHANGELOG.md para el historial de cambios.
