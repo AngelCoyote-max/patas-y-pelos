@@ -1,122 +1,36 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { Brand } from './components/Brand'
+import { Home } from './pages/Home'
+import { ModulePreview } from './pages/ModulePreview'
 import './App.css'
 
+type Page = 'inicio' | 'catalogo' | 'recomendacion' | 'interno'
+const navigation: { id: Page; label: string }[] = [
+  { id: 'inicio', label: 'Inicio' },
+  { id: 'catalogo', label: 'Catálogo' },
+  { id: 'recomendacion', label: 'Recomendador' },
+  { id: 'interno', label: 'Área interna' },
+]
+
 function App() {
-  const [count, setCount] = useState(0)
+  // Navegación local del prototipo: no representa autenticación ni permisos reales.
+  const [page, setPage] = useState<Page>('inicio')
+  function navigate(destination: Page) {
+    setPage(destination)
+    window.scrollTo(0, 0)
+  }
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  return <div className="app">
+    <div className="demo-banner">Prototipo académico · Datos ficticios · Taller de Grado I</div>
+    <header className="header"><div className="shell header-inner"><button className="brand-button" onClick={() => navigate('inicio')} aria-label="Patas y Pelos, inicio"><Brand /></button><nav aria-label="Navegación principal">{navigation.map(item=><button key={item.id} className="nav-button" aria-current={page===item.id?'page':undefined} onClick={()=>navigate(item.id)}>{item.label}</button>)}</nav></div></header>
+    <main className="shell" id="contenido">
+      {page==='inicio' && <Home onCatalog={()=>navigate('catalogo')} onInternal={()=>navigate('interno')} />}
+      {page==='catalogo' && <ModulePreview title="Catálogo de productos" description="Aquí se podrán consultar marcas, presentaciones, precios y disponibilidad." modules={['Alimentos secos','Alimentos húmedos','Arenas y accesorios']} />}
+      {page==='recomendacion' && <ModulePreview title="Recomendador inteligente" description="Vista preliminar. No se conecta a Gemini ni emite recomendaciones clínicas." modules={['Perfil de la mascota','Selección de productos','Sugerencias comerciales']} />}
+      {page==='interno' && <ModulePreview title="Área interna de demostración" description="Acceso simulado sin autenticación real. No introducir información confidencial." modules={['Dashboard','Inventario fraccionado','Punto de venta móvil','Reportes','Pronóstico de demanda','Gestión de productos']} />}
+    </main>
+    <footer className="footer"><div className="shell"><Brand /><p>Proyecto académico · Demostración sin compras reales.</p></div></footer>
+  </div>
 }
 
 export default App
