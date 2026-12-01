@@ -2,3 +2,26 @@
 
 /* Catálogo: controles accesibles y tarjetas adaptables a pantallas pequeñas. */
 .catalog h1{margin:.6rem 0 1rem}.catalog-filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;align-items:end;gap:1rem;padding:1.1rem;background:white;border:1px solid var(--border);border-radius:1rem;margin:1.5rem 0 1rem}.catalog-filters label{display:flex;flex-direction:column;gap:.35rem;font-size:.86rem;font-weight:650}.catalog-filters input:not([type=checkbox]),.catalog-filters select{width:100%;min-width:0;font:inherit;padding:.65rem;border:1px solid #8ab7b1;border-radius:.5rem;background:white;color:#1e293b}.catalog-filters .check-filter{flex-direction:row;align-items:center;min-height:42px}.product-visual{width:100%;min-height:125px;background:#e7f3ee;border-radius:.65rem;display:flex;flex-direction:column;align-items:center;justify-content:center}.product-visual span{font-size:3rem}.product-visual small{font-weight:700;color:var(--dark)}.product-price{font-size:1.25rem;color:var(--dark);margin-top:auto}.product-price small{font-size:.8rem}.product-presentation{font-size:.85rem}.stock-tag{font-size:.8rem;border-radius:.4rem;padding:.3rem .55rem}.stock-tag.available{background:#dcfce7;color:#166534}.stock-tag.unavailable{background:#fee2e2;color:#991b1b}.empty{padding:2rem;text-align:center;background:white;border-radius:1rem;margin-top:1rem}.empty button{margin-top:1rem}@media(max-width:760px){.catalog-filters{grid-template-columns:1fr 1fr}}@media(max-width:480px){.catalog-filters{grid-template-columns:1fr}}
+
+/* Iniciando el bloque de fotografías: proporciones estables y crédito visible. */
+.reference-photo{width:100%;margin:0;overflow:hidden;border-radius:.75rem;background:#e7f3ee}
+.reference-photo img,.photo-fallback{display:block;width:100%;height:160px;object-fit:contain;background:#e7f3ee}
+.photo-fallback{display:grid;place-items:center;font-size:3rem}
+.reference-photo figcaption{font-size:.65rem;line-height:1.4;padding:.35rem .5rem;color:var(--muted);overflow-wrap:anywhere}
+.reference-photo a{color:var(--dark)}
+.hero .reference-photo img,.hero .photo-fallback{height:clamp(200px,30vw,340px)}
+.catalog-filters{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.catalog-filters label:first-child{grid-column:span 2}
+/* Iniciando el diseño del cuestionario: pasos claros, controles y validación. */
+.pet-guide h1{margin:.6rem 0 1rem}
+.guide-panel{background:white;border:1px solid var(--border);border-radius:1.1rem;padding:clamp(1rem,3vw,2rem);margin-top:1.4rem}
+.guide-panel progress{width:100%;height:12px;accent-color:var(--primary);margin-bottom:1rem}
+.guide-panel h2{margin:.6rem 0 1rem}
+.pet-options,.guide-options{display:flex;gap:1rem;flex-wrap:wrap}
+.pet-option{flex:1 1 220px;max-width:350px;display:grid;gap:.7rem}
+.guide-fields{display:grid;gap:1rem;max-width:36rem}
+.guide-fields label{display:grid;gap:.4rem;font-weight:650}
+.guide-fields input,.guide-fields select{font:inherit;padding:.7rem;border:1px solid #8ab7b1;border-radius:.5rem;max-width:100%;color:#1e293b;background:#fff}
+.guide-notice{background:#fff7df;border-radius:.6rem;padding:1rem;margin:1rem 0}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:480px){.catalog-filters label:first-child{grid-column:auto}.pet-option{max-width:none}}
