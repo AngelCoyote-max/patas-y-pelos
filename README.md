@@ -1,2 +1,26 @@
-# patas-y-pelos
-Prototipo interactivo de un sistema web para la gestión comercial de la Petshop Patas y Pelos. Proyecto académico - Taller de Grado I.
+# Patas y Pelos — Prototipo académico
+
+**Autor:** AngelCoyote-max  
+**Asignatura:** Taller de Grado I.
+
+Propuesta de sistema web para la gestión comercial de una tienda de mascotas. El título académico definitivo está pendiente de aprobación.
+
+## Problema y objetivo
+La venta fraccionada y el control de existencias requieren un registro consistente. Se propone un sistema que centralice ventas, inventario, catálogo y apoyo a la reposición. Los beneficiarios previstos son personal, administración y clientes.
+
+## Tecnologías actuales
+React, Vite, TypeScript, CSS y ESLint. Git y GitHub para control de versiones.
+
+## Ejecución local
+Desde la raíz del repositorio, con Node.js y npm compatibles con las dependencias instaladas:
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+Abrir la dirección local indicada en la terminal. Para comprobar el código: `npm run lint` y `npm run build`.
+
+## Estado y alcance
+Este incremento contiene navegación y pantallas preliminares; aún no demuestra una venta funcional. Se prevé añadir un escenario de venta fraccionada con datos ficticios, actualización de stock y validación de cantidades. La evaluación futura comprobará navegación, cálculo de cantidades y rechazo de ventas sin stock. No existe autenticación real, base de datos conectada, pronóstico validado ni integración Gemini. No introducir información real.
+
+Supabase, PostgreSQL, Gemini y Docker se contemplan para etapas posteriores. Véase CHANGELOG.md para el historial de cambios.
