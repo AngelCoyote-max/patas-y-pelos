@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## En desarrollo — catálogo ampliado y guía de mascotas
+- 69 fichas de demostración: alimentos secos y húmedos, arenas, accesorios, snacks e higiene; filtro por marca.
+- Fotografías referenciales de Wikimedia Commons con créditos, enlaces a licencias y respaldo mediante iconos.
+- Cuestionario «Conozcamos a tu peludito» con seis pasos y selección de alimentos del catálogo por reglas; excluye agotados y evita sugerir si hay restricciones.
+- Comentarios en español en los bloques relevantes. Sin Gemini real ni fichas nutricionales verificadas. Compilación, lint y revisión visual pendientes.
+
 ## En desarrollo — catálogo interactivo
 - Catálogo tipado con siete productos ilustrativos, búsqueda y filtros por especie, categoría y disponibilidad.
 - Funciones compartidas de formato y disponibilidad; existencias a granel expresadas en gramos y precios en centavos.
