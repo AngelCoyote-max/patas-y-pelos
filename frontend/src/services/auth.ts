@@ -1,46 +1,28 @@
-// Conexión HTTP con Supabase: usamos únicamente la clave pública.
-const url = String(import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/$/, '')
-const key = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '')
+import { supabase } from '../lib/supabase'
 
 export type Perfil = { id: string; nombre_completo: string; rol: 'admin' | 'vendedor'; activo: boolean }
 
-export const configurado = url.startsWith('https://') && key.startsWith('sb_publishable_')
-
-// Autenticamos y consultamos el perfil protegido por RLS.
-// No persistimos tokens ni contraseñas en el almacenamiento del navegador.
-export async function iniciarSesion(email: string, password: string): Promise<{ perfil: Perfil; token: string }> {
-  if (!configurado) throw new Error('Falta configurar Supabase.')
-  const respuesta = await fetch(url + '/auth/v1/token?grant_type=password', {
-    method: 'POST',
-    headers: { apikey: key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  })
-  if (!respuesta.ok) throw new Error('No se pudo iniciar sesión. Verifica tus credenciales.')
-  const sesion = await respuesta.json()
-  if (typeof sesion.access_token !== 'string') throw new Error('Sesión inválida.')
-  const token: string = sesion.access_token
-  try {
-    const consulta = await fetch(url + '/rest/v1/usuarios_administrativos?select=id,nombre_completo,rol,activo', {
-      headers: { apikey: key, Authorization: 'Bearer ' + token },
-    })
-    if (!consulta.ok) throw new Error('No se pudo verificar el perfil.')
-    const perfiles = await consulta.json() as Perfil[]
-    const perfil = perfiles[0]
-    if (perfiles.length !== 1 || !perfil?.activo || !['admin', 'vendedor'].includes(perfil.rol)) {
-      throw new Error('Cuenta sin autorización para el área interna.')
-    }
-    return { perfil, token }
-  } catch (error) {
-    await cerrarSesion(token).catch(() => undefined)
-    throw error
-  }
+// Supabase Auth administra los tokens y renueva la sesión.
+export async function iniciarSesion(email: string, password: string): Promise<void> {
+  if (!supabase) throw new Error('Falta configurar Supabase.')
+  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  if (error) throw error
 }
 
-// Solicitamos la revocación de la sesión actual en Supabase.
-export async function cerrarSesion(token: string): Promise<void> {
-  const respuesta = await fetch(url + '/auth/v1/logout?scope=local', {
-    method: 'POST',
-    headers: { apikey: key, Authorization: 'Bearer ' + token },
-  })
-  if (!respuesta.ok) throw new Error('No se pudo revocar la sesión remota.')
+// Consultamos solo las columnas autorizadas; RLS verifica la identidad.
+export async function obtenerPerfil(): Promise<Perfil> {
+  if (!supabase) throw new Error('Falta configurar Supabase.')
+  const { data, error } = await supabase.from('usuarios_administrativos')
+    .select('id,nombre_completo,rol,activo').single()
+  if (error || !data || !data.activo || !['admin', 'vendedor'].includes(data.rol)) {
+    throw new Error('Cuenta sin autorización para el área interna.')
+  }
+  return data as Perfil
+}
+
+// Cerramos la sesión del dispositivo actual.
+export async function cerrarSesion(): Promise<void> {
+  if (!supabase) return
+  const { error } = await supabase.auth.signOut({ scope: 'local' })
+  if (error) throw error
 }
