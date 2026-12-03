@@ -3,7 +3,8 @@ import type { FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { iniciarSesion, cerrarSesion, obtenerPerfil } from '../services/auth'
 import type { Perfil } from '../services/auth'
-import { InventoryDashboard } from './InventoryDashboard'
+import { AdminDashboard } from './admin/AdminDashboard'
+import { SellerDashboard } from './seller/SellerDashboard'
 import './InternalAccess.css'
 
 export function InternalAccess() {
@@ -60,7 +61,7 @@ export function InternalAccess() {
   if (perfil) return <section className="section">
     <h1>{perfil.rol === 'admin' ? 'Panel administrativo' : 'Panel de ventas'}</h1>
     <p>Bienvenido, {perfil.nombre_completo}.</p>
-    <InventoryDashboard key={perfil.id} perfil={perfil} />
+    {perfil.rol === 'admin' ? <AdminDashboard key={perfil.id} perfil={perfil} /> : <SellerDashboard key={perfil.id} perfil={perfil} />}
     {error && <p role="alert">{error}</p>}
     <button disabled={ocupado} onClick={salir}>Cerrar sesión</button>
   </section>
