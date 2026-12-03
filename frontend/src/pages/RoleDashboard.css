@@ -1,0 +1,16 @@
+/* Navegación administrativa y flujo móvil de atención. */
+.role-layout{display:grid;grid-template-columns:minmax(175px,220px) minmax(0,1fr);gap:1.25rem;margin:1.5rem 0}
+.role-navigation{display:grid;align-content:start;gap:.55rem;background:#134e4a;color:white;padding:1rem;border-radius:.9rem}
+.role-navigation button,.seller-navigation button{font:inherit;text-align:left;border:1px solid transparent;border-radius:.55rem;padding:.75rem;cursor:pointer;background:#e7f3ee;color:#134e4a}
+.role-navigation button[aria-pressed=true],.seller-navigation button[aria-pressed=true]{background:#0f766e;color:white;border-color:#9dd7ca}
+.role-content{min-width:0}.role-content .inventory-dashboard{margin-top:0}
+.seller-layout{display:grid;gap:1rem;margin:1.5rem 0}
+.seller-navigation{display:flex;gap:.6rem;flex-wrap:wrap}
+.seller-navigation button{flex:1 1 130px;text-align:center}
+.pos-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem;align-items:start}
+.role-card{display:grid;gap:.8rem;background:white;border:1px solid #d5e5df;padding:1rem;border-radius:.9rem;min-width:0}
+.role-card h2,.role-card p{margin:0}.role-card label{display:grid;gap:.3rem;font-weight:600}
+.role-card input,.role-card select{font:inherit;padding:.7rem;border:1px solid #8ab7b1;border-radius:.5rem;color:#1e293b;background:white;min-width:0;width:100%;box-sizing:border-box}
+.pos-presets{display:flex;flex-wrap:wrap;gap:.4rem}.pos-line{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-bottom:1px solid #d5e5df;padding:.5rem 0}
+.role-card button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:720px){.role-layout{grid-template-columns:1fr}.role-navigation{grid-template-columns:repeat(2,minmax(0,1fr))}.role-navigation strong{grid-column:1/-1}}
