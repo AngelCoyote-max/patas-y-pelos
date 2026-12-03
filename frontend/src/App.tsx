@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Brand } from './components/Brand'
 import { Home } from './pages/Home'
-import { ModulePreview } from './pages/ModulePreview'
+import { InternalAccess } from './pages/InternalAccess'
 import { PetGuide } from './pages/PetGuide'
 import { Catalog } from './pages/Catalog'
 import { demoProducts } from './mocks/products'
@@ -16,7 +16,7 @@ const navigation: { id: Page; label: string }[] = [
 ]
 
 function App() {
-  // Navegación local del prototipo: no representa autenticación ni permisos reales.
+  // Navegación pública; el área interna valida la sesión y el perfil.
   const [page, setPage] = useState<Page>('inicio')
   function navigate(destination: Page) {
     setPage(destination)
@@ -31,7 +31,7 @@ function App() {
       {page==='inicio' && <Home onCatalog={()=>navigate('catalogo')} onGuide={()=>navigate('recomendacion')} />}
       {page==='catalogo' && <Catalog products={demoProducts} />}
       {page==='recomendacion' && <PetGuide products={demoProducts} onCatalog={()=>navigate('catalogo')} />}
-      {page==='interno' && <ModulePreview title="Área interna de demostración" description="Acceso simulado sin autenticación real. No introducir información confidencial." modules={['Dashboard','Inventario fraccionado','Punto de venta móvil','Reportes','Pronóstico de demanda','Gestión de productos']} />}
+      {page==='interno' && <InternalAccess />}
     </main>
     <footer className="footer"><div className="shell"><Brand /><p>Proyecto académico · Demostración sin compras reales.</p></div></footer>
   </div>
