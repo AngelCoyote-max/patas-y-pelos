@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { consultarInventario } from '../../services/inventory'
+import { nombreProducto, normalizarBusqueda } from '../../services/productName'
 import type { Inventario } from '../../services/inventory'
 
 type Linea = { producto: Inventario; cantidad: number }
-const nombre = (p: Inventario) => p.marca + ' ' + p.variedad
+const nombre = nombreProducto
 const cantidadTexto = (n: number, p: Inventario) => p.unidad === 'g' ? (n / 1000) + ' kg' : n + ' und.'
 const subtotal = (l: Linea) => Math.round(l.cantidad * l.producto.precio_centavos / (l.producto.unidad === 'g' ? 1000 : 1))
 const dinero = (n: number) => 'Bs ' + (n / 100).toFixed(2)
@@ -29,7 +30,7 @@ export function PointOfSale() {
   }, [])
 
   const producto = productos.find(p => p.sku === sku)
-  const encontrados = productos.filter(p => (nombre(p) + ' ' + p.sku).toLowerCase().includes(busqueda.trim().toLowerCase()))
+  const encontrados = productos.filter(p => normalizarBusqueda(nombre(p) + ' ' + p.sku).includes(normalizarBusqueda(busqueda)))
   const total = lineas.reduce((s, l) => s + subtotal(l), 0)
 
   // Convertimos kilos a gramos enteros y acumulamos cantidades por producto.
@@ -56,7 +57,7 @@ export function PointOfSale() {
         <label>Producto<select value={sku} onChange={e => { setSku(e.target.value); setCantidad('1'); setAviso('') }}>
           <option value="">Selecciona un producto</option>
           {producto && !encontrados.some(p => p.sku === sku) && <option value={sku}>{nombre(producto)}</option>}
-          {encontrados.map(p => <option key={p.sku} value={p.sku}>{nombre(p)} — {cantidadTexto(p.stock,p)}</option>)}
+          {encontrados.map(p => <option key={p.sku} value={p.sku}>{nombre(p)} — {p.sku} — {cantidadTexto(p.stock,p)}</option>)}
         </select></label>
         {producto && <>
           <p>Precio: {dinero(producto.precio_centavos)}/{producto.unidad === 'g' ? 'kg' : 'unidad'} · Existencias: {cantidadTexto(producto.stock,producto)}</p>
