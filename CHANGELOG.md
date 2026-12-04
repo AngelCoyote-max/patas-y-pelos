@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## En desarrollo — M01 y prototipo interno
+- Autenticación real con Supabase Auth y perfiles protegidos por RLS.
+- Paneles diferenciados, consulta de 30 referencias de prueba y carrito interno sin registro de ventas.
+- Corrección de restauración de sesión y permisos mínimos en tablas heredadas.
+- Pruebas SQL de acceso por rol y aislamiento aprobadas; aceptación de navegador y compilación del último incremento pendientes.
+- Véase docs/M01_AUTENTICACION.md.
+
 ## En desarrollo — catálogo ampliado y guía de mascotas
 - 69 fichas de demostración: alimentos secos y húmedos, arenas, accesorios, snacks e higiene; filtro por marca.
 - Fotografías referenciales de Wikimedia Commons con créditos, enlaces a licencias y respaldo mediante iconos.
