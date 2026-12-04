@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { consultarConfiguracion, guardarConfiguracion } from '../../services/productConfig'
+import { nombreProducto } from '../../services/productName'
 import type { Configuracion } from '../../services/productConfig'
 
 export function ProductManagement() {
@@ -61,7 +62,7 @@ export function ProductManagement() {
     {cargando ? <p role="status">Cargando…</p> : <label>Producto
       <select value={sku} disabled={ocupado} onChange={e => seleccionar(e.target.value)}>
         <option value="">Selecciona una referencia</option>
-        {productos.map(p => <option key={p.sku} value={p.sku}>{p.marca} {p.variedad} — {p.sku}</option>)}
+        {productos.map(p => <option key={p.sku} value={p.sku}>{nombreProducto(p)} — {p.unidad === 'g' ? p.factor_envase / 1000 + ' kg' : p.factor_envase + ' und.'} — {p.sku}</option>)}
       </select></label>}
     {producto && <fieldset disabled={ocupado} style={{display:'grid',gap:'.8rem',border:0,padding:0,margin:0}}>
       <p>Presentación: {producto.unidad === 'g' ? producto.factor_envase / 1000 + ' kg' : producto.factor_envase + ' unidad(es)'}</p>
