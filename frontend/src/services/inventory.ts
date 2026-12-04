@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { consultarConfiguracion } from './productConfig'
 
 export type Inventario = {
   sku: string; marca: string; variedad: string; categoria: string
@@ -6,12 +6,14 @@ export type Inventario = {
   precio_centavos: number; precio_confirmado: boolean
 }
 
-// Consultamos la vista protegida; nunca usamos credenciales administrativas.
+// El inventario y el carrito de ensayo comparten la configuración M02.
+// El precio por envase se incorporará al flujo de ventas cerradas.
 export async function consultarInventario(): Promise<Inventario[]> {
-  if (!supabase) throw new Error('Conexión no configurada.')
-  const { data, error } = await supabase.from('panel_inventario_demo')
-    .select('sku,marca,variedad,categoria,unidad,stock,minimo,precio_centavos,precio_confirmado')
-    .order('marca').order('sku')
-  if (error) throw error
-  return data as Inventario[]
+  const datos = await consultarConfiguracion()
+  return datos.filter(p => p.precio_fraccion_centavos !== null).map(p => ({
+    sku: p.sku, marca: p.marca, variedad: p.variedad, categoria: p.categoria,
+    unidad: p.unidad, stock: p.cerrados * p.factor_envase + p.sueltos,
+    minimo: p.minimo, precio_centavos: p.precio_fraccion_centavos!,
+    precio_confirmado: p.validado,
+  }))
 }
