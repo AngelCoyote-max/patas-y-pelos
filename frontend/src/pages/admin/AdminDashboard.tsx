@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Perfil } from '../../services/auth'
 import { InventoryDashboard } from '../InventoryDashboard'
 import { PointOfSale } from '../seller/PointOfSale'
+import { ProductManagement } from './ProductManagement'
 import '../RoleDashboard.css'
 
 const modulos = [
@@ -24,6 +25,7 @@ export function AdminDashboard({ perfil }: { perfil: Perfil }) {
     <div className="role-content">
       {modulo === 'inventario' ? <InventoryDashboard perfil={perfil} /> :
         modulo === 'ventas' ? <PointOfSale /> :
+        modulo === 'productos' ? <ProductManagement /> :
         <div className="role-card"><h2>{modulos.find(m => m.id === modulo)?.titulo}</h2><p>Módulo pendiente de implementación. Todavía no permite operaciones sobre la base de datos.</p></div>}
     </div>
   </div>
