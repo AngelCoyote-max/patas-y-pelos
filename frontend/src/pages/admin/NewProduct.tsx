@@ -1,0 +1,72 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { supabase } from '../../lib/supabase'
+import { nombreProducto } from '../../services/productName'
+
+const categorias = [
+  ['seco_gato','Alimento seco para gatos'], ['seco_perro','Alimento seco para perros'],
+  ['humedo','Comida húmeda'], ['arena','Arena sanitaria'], ['snack','Snacks'], ['accesorio','Accesorios'],
+]
+
+export function NewProduct({ onCreated }: { onCreated: () => void }) {
+  const [sku,setSku] = useState('')
+  const [marca,setMarca] = useState('')
+  const [variedad,setVariedad] = useState('')
+  const [categoria,setCategoria] = useState('seco_gato')
+  const [unidad,setUnidad] = useState('g')
+  const [factor,setFactor] = useState('')
+  const [precio,setPrecio] = useState('')
+  const [cerrado,setCerrado] = useState('')
+  const [minimo,setMinimo] = useState('0')
+  const [ocupado,setOcupado] = useState(false)
+  const [mensaje,setMensaje] = useState('')
+
+  // Validamos las unidades antes de llamar a la transacción de alta.
+  async function registrar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!supabase || ocupado) return
+    setMensaje('')
+    const entero = (v: string, escala: number) => {
+      const formato = escala === 1000 ? /^\d+(\.\d{1,3})?$/ : escala === 100 ? /^\d+(\.\d{1,2})?$/ : /^\d+$/
+      return formato.test(v) ? Math.round(Number(v)*escala) : NaN
+    }
+    const f = entero(factor,unidad==='g'?1000:1)
+    const p = entero(precio,100)
+    const c = cerrado.trim() ? entero(cerrado,100) : null
+    const m = entero(minimo,unidad==='g'?1000:1)
+    const valido = (n:number) => Number.isSafeInteger(n) && n>=0 && n<=2147483647
+    if (!/^PP-[A-Z0-9-]{3,40}$/.test(sku.trim().toUpperCase()) || !marca.trim() || !variedad.trim() ||
+        !valido(f) || f===0 || !valido(p) || p===0 || !valido(m) || (c!==null && (!valido(c)||c===0))) {
+      setMensaje('Revisa el SKU, los nombres y las cantidades. Los precios y la presentación deben ser positivos.'); return
+    }
+    setOcupado(true)
+    try {
+      const { error } = await supabase.rpc('m02_registrar_producto',{
+        p_sku:sku.trim().toUpperCase(),p_marca:marca.trim(),p_variedad:variedad.trim(),p_categoria:categoria,
+        p_unidad:unidad,p_factor:f,p_precio:p,p_cerrado:c,p_minimo:m,
+      })
+      if (error) { setMensaje(error.code==='23505'?'El SKU ya existe. Usa una referencia diferente.':'No se pudo registrar el producto. Revisa los datos y permisos.'); return }
+      onCreated()
+    } catch { setMensaje('No se pudo completar el registro. Comprueba la conexión antes de reintentar.') }
+    finally { setOcupado(false) }
+  }
+
+  return <form className="role-card" onSubmit={registrar}>
+    <h2>Registrar nuevo producto</h2>
+    <p>El producto comenzará sin existencias. Los ingresos se registrarán por separado.</p>
+    <fieldset disabled={ocupado} style={{display:'grid',gap:'.8rem',border:0,padding:0,margin:0}}>
+      <label>SKU interno<input required maxLength={43} placeholder="PP-094" value={sku} onChange={e=>setSku(e.target.value.toUpperCase())}/></label>
+      <label>Marca<input required maxLength={100} value={marca} onChange={e=>setMarca(e.target.value)}/></label>
+      <label>Variedad (incluye especie si no es alimento seco)<input required maxLength={150} placeholder="Bola de Pelos" value={variedad} onChange={e=>setVariedad(e.target.value)}/></label>
+      <label>Categoría<select value={categoria} onChange={e=>{setCategoria(e.target.value);setUnidad(e.target.value.startsWith('seco_')?'g':'unidad');setFactor('');setMinimo('0')}}>{categorias.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+      <label>Unidad de venta<select value={unidad} onChange={e=>{setUnidad(e.target.value);setFactor('');setMinimo('0')}}><option value="g">Por peso (kg)</option><option value="unidad">Por unidad</option></select></label>
+      <label>{unidad==='g'?'Peso del envase (kg)':'Unidades por envase o caja'}<input required type="number" min={unidad==='g'?'0.001':'1'} step={unidad==='g'?'0.001':'1'} value={factor} onChange={e=>setFactor(e.target.value)}/></label>
+      <label>Precio por {unidad==='g'?'kg':'unidad'} (Bs)<input required type="number" min="0.01" step="0.01" value={precio} onChange={e=>setPrecio(e.target.value)}/></label>
+      <label>Precio envase cerrado (Bs, opcional)<input type="number" min="0.01" step="0.01" value={cerrado} onChange={e=>setCerrado(e.target.value)}/></label>
+      <label>Stock mínimo ({unidad==='g'?'kg':'unidades'})<input required type="number" min="0" step={unidad==='g'?'0.001':'1'} value={minimo} onChange={e=>setMinimo(e.target.value)}/></label>
+      <p>Nombre comercial: <strong>{nombreProducto({marca,variedad,categoria})}</strong> — {factor} {unidad==='g'?'kg':'und.'}</p>
+      <button type="submit">{ocupado?'Registrando…':'Registrar producto'}</button>
+    </fieldset>
+    {mensaje && <p role="alert">{mensaje}</p>}
+  </form>
+}
