@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { consultarInventario } from '../services/inventory'
 import type { Inventario } from '../services/inventory'
 import type { Perfil } from '../services/auth'
+import { nombreProducto, normalizarBusqueda } from '../services/productName'
 import './InventoryDashboard.css'
 
 const categorias: Record<string, string> = {
@@ -39,7 +40,7 @@ export function InventoryDashboard({ perfil }: { perfil: Perfil }) {
   // Filtramos sin modificar los registros originales ni mezclar kilos con unidades.
   const bajos = productos.filter(p => p.stock <= p.minimo)
   const visibles = productos.filter(p =>
-    (p.marca + ' ' + p.variedad + ' ' + p.sku).toLowerCase().includes(busqueda.trim().toLowerCase())
+    normalizarBusqueda(nombreProducto(p) + ' ' + p.sku).includes(normalizarBusqueda(busqueda))
     && (!categoria || p.categoria === categoria) && (!soloBajo || p.stock <= p.minimo))
 
   return <div className="inventory-dashboard">
@@ -61,7 +62,7 @@ export function InventoryDashboard({ perfil }: { perfil: Perfil }) {
       <div className="inventory-table-wrap"><table className="inventory-table">
         <thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Mínimo</th><th>Precio de prueba</th><th>Estado</th></tr></thead>
         <tbody>{visibles.map(p => <tr key={p.sku}>
-          <td><strong>{p.marca === 'Sin especificar' ? p.variedad : p.marca + ' ' + p.variedad}</strong><small>{p.sku}</small></td>
+          <td><strong>{nombreProducto(p)}</strong><small>{p.sku}</small></td>
           <td>{categorias[p.categoria] ?? p.categoria}</td>
           <td>{cantidad(p.stock,p.unidad)}</td><td>{cantidad(p.minimo,p.unidad)}</td>
           <td>{moneda(p.precio_centavos)}/{p.unidad === 'g' ? 'kg' : 'und.'}</td>
