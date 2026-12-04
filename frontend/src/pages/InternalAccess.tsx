@@ -20,9 +20,9 @@ export function InternalAccess() {
     if (!supabase) return
     let activo = true
     let revision = 0
+    let temporizador: ReturnType<typeof setTimeout> | undefined
     const cliente = supabase
-    async function validar() {
-      const actual = ++revision
+    async function validar(actual: number) {
       try {
         const perfilActual = await obtenerPerfil()
         if (activo && actual === revision) { setPerfil(perfilActual); setError('') }
@@ -35,10 +35,15 @@ export function InternalAccess() {
     // Diferimos consultas fuera del callback de autenticación.
     const { data: { subscription } } = cliente.auth.onAuthStateChange((_evento, sesion) => {
       if (!activo) return
-      if (!sesion) { revision++; setPerfil(null); setCargando(false) }
-      else { setCargando(true); queueMicrotask(() => { if (activo) void validar() }) }
+      clearTimeout(temporizador)
+      const actual = ++revision
+      if (!sesion) { setPerfil(null); setCargando(false) }
+      else {
+        setCargando(true)
+        temporizador = setTimeout(() => { if (activo && actual === revision) void validar(actual) }, 0)
+      }
     })
-    return () => { activo = false; subscription.unsubscribe() }
+    return () => { activo = false; clearTimeout(temporizador); subscription.unsubscribe() }
   }, [])
 
   // Enviamos credenciales solo al proveedor de autenticación.
@@ -70,6 +75,7 @@ export function InternalAccess() {
     <label>Correo electrónico<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></label>
     <label>Contraseña<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
     {error && <p role="alert">{error}</p>}
+    {error && <button type="button" disabled={ocupado} onClick={salir}>Restablecer sesión</button>}
     <button disabled={ocupado} type="submit">{ocupado ? 'Ingresando…' : 'Iniciar sesión'}</button>
   </form></section>
 }
