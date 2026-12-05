@@ -14,6 +14,8 @@ export function NewProduct({ onCreated }: { onCreated: () => void }) {
   const [categoria,setCategoria] = useState('seco_gato')
   const [unidad,setUnidad] = useState('g')
   const [factor,setFactor] = useState('')
+  const [ventaFraccion,setVentaFraccion] = useState(true)
+  const [ventaCerrada,setVentaCerrada] = useState(false)
   const [precio,setPrecio] = useState('')
   const [cerrado,setCerrado] = useState('')
   const [minimo,setMinimo] = useState('0')
@@ -31,12 +33,12 @@ export function NewProduct({ onCreated }: { onCreated: () => void }) {
       return formato.test(v) ? Math.round(Number(v)*escala) : NaN
     }
     const f = entero(factor,unidad==='g'?1000:1)
-    const p = entero(precio,100)
-    const c = cerrado.trim() ? entero(cerrado,100) : null
+    const p = ventaFraccion ? entero(precio,100) : null
+    const c = ventaCerrada ? entero(cerrado,100) : null
     const m = entero(minimo,unidad==='g'?1000:1)
     const valido = (n:number) => Number.isSafeInteger(n) && n>=0 && n<=2147483647
     if (!marca.trim() || !variedad.trim() ||
-        !valido(f) || f===0 || !valido(p) || p===0 || !valido(m) || (c!==null && (!valido(c)||c===0))) {
+        !valido(f) || f===0 || (p===null && c===null) || (p!==null && (!valido(p)||p===0)) || !valido(m) || (c!==null && (!valido(c)||c===0))) {
       setMensaje('Revisa los nombres y las cantidades. Los precios y la presentación deben ser positivos.'); return
     }
     setOcupado(true)
@@ -59,10 +61,14 @@ export function NewProduct({ onCreated }: { onCreated: () => void }) {
       <label>Marca<input required maxLength={100} value={marca} onChange={e=>setMarca(e.target.value)}/></label>
       <label>Variedad (incluye especie si no es alimento seco)<input required maxLength={150} placeholder="Bola de Pelos" value={variedad} onChange={e=>setVariedad(e.target.value)}/></label>
       <label>Categoría<select value={categoria} onChange={e=>{setCategoria(e.target.value);setUnidad(e.target.value.startsWith('seco_')?'g':'unidad');setFactor('');setMinimo('0')}}>{categorias.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-      <label>Unidad de venta<select value={unidad} onChange={e=>{setUnidad(e.target.value);setFactor('');setMinimo('0')}}><option value="g">Por peso (kg)</option><option value="unidad">Por unidad</option></select></label>
+      <label>Unidad de control de inventario<select value={unidad} onChange={e=>{setUnidad(e.target.value);setFactor('');setMinimo('0')}}><option value="g">Por peso (kg)</option><option value="unidad">Por unidad</option></select></label>
       <label>{unidad==='g'?'Peso del envase (kg)':'Unidades por envase o caja'}<input required type="number" min={unidad==='g'?'0.001':'1'} step={unidad==='g'?'0.001':'1'} value={factor} onChange={e=>setFactor(e.target.value)}/></label>
-      <label>Precio por {unidad==='g'?'kg':'unidad'} (Bs)<input required type="number" min="0.01" step="0.01" value={precio} onChange={e=>setPrecio(e.target.value)}/></label>
-      <label>Precio envase cerrado (Bs, opcional)<input type="number" min="0.01" step="0.01" value={cerrado} onChange={e=>setCerrado(e.target.value)}/></label>
+      <strong>Modalidades de venta permitidas</strong>
+      <label><input type="checkbox" checked={ventaFraccion} onChange={e=>setVentaFraccion(e.target.checked)}/> {unidad==='g'?'A granel (kg)':'Unidad individual'}</label>
+      <label><input type="checkbox" checked={ventaCerrada} onChange={e=>setVentaCerrada(e.target.checked)}/> {unidad==='g'?'Saco o bolsa cerrada':'Caja o paquete cerrado'}</label>
+      {ventaFraccion && <label>Precio por {unidad==='g'?'kg':'unidad'} (Bs)<input required type="number" min="0.01" step="0.01" value={precio} onChange={e=>setPrecio(e.target.value)}/></label>}
+      {ventaCerrada && <label>Precio por {unidad==='g'?'saco o bolsa cerrada':'caja o paquete cerrado'} (Bs)<input required type="number" min="0.01" step="0.01" value={cerrado} onChange={e=>setCerrado(e.target.value)}/></label>}
+      {!ventaFraccion&&!ventaCerrada&&<p role="alert">Selecciona al menos una modalidad.</p>}
       <label>Stock mínimo ({unidad==='g'?'kg':'unidades'})<input required type="number" min="0" step={unidad==='g'?'0.001':'1'} value={minimo} onChange={e=>setMinimo(e.target.value)}/></label>
       <p>Nombre comercial: <strong>{nombreProducto({marca,variedad,categoria})}</strong> — {factor} {unidad==='g'?'kg':'und.'}</p>
       <button type="submit">{ocupado?'Registrando…':'Registrar producto'}</button>
