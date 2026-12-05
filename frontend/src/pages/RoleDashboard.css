@@ -14,3 +14,7 @@
 .pos-presets{display:flex;flex-wrap:wrap;gap:.4rem}.pos-line{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-bottom:1px solid #d5e5df;padding:.5rem 0}
 .role-card button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:720px){.role-layout{grid-template-columns:1fr}.role-navigation{grid-template-columns:repeat(2,minmax(0,1fr))}.role-navigation strong{grid-column:1/-1}}
+
+/* Casillas de selección: mantener el control junto a su texto. */
+.role-card label:has(> input[type=checkbox]){display:flex;align-items:center;gap:.65rem;justify-content:flex-start}
+.role-card input[type=checkbox]{width:1.1rem;height:1.1rem;min-width:1.1rem;padding:0;margin:0;accent-color:#0f766e;flex-shrink:0}
