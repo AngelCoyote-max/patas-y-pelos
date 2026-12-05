@@ -1,0 +1,87 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { consultarProveedores, guardarProveedor, cambiarEstadoProveedor } from '../../services/suppliers'
+import type { Proveedor, DatosProveedor } from '../../services/suppliers'
+
+const campos = [
+  ['nombre','Nombre o razón social',150,'text'],
+  ['nit','NIT',30,'text'], ['contacto','Persona de contacto',150,'text'],
+  ['telefono','Teléfono',40,'tel'], ['email','Correo electrónico',254,'email'],
+  ['direccion','Dirección',250,'text'],
+] as const
+type Formulario = Record<(typeof campos)[number][0],string>
+const vacio: Formulario = { nombre:'',nit:'',contacto:'',telefono:'',email:'',direccion:'' }
+
+export function SupplierManagement() {
+  const [lista,setLista] = useState<Proveedor[]>([])
+  const [form,setForm] = useState<Formulario>(vacio)
+  const [id,setId] = useState<string>()
+  const [busqueda,setBusqueda] = useState('')
+  const [cargando,setCargando] = useState(true)
+  const [ocupado,setOcupado] = useState(false)
+  const [error,setError] = useState('')
+  const [aviso,setAviso] = useState('')
+
+  // Cargamos el directorio sin exponer credenciales privilegiadas.
+  useEffect(()=>{
+    let activo = true
+    consultarProveedores().then(datos=>{if(activo)setLista(datos)})
+      .catch(()=>{if(activo)setError('No se pudo cargar el directorio.')})
+      .finally(()=>{if(activo)setCargando(false)})
+    return ()=>{activo=false}
+  },[])
+
+  function limpiar() { setId(undefined);setForm(vacio);setError('');setAviso('') }
+  function editar(p:Proveedor) {
+    setId(p.id)
+    setForm({nombre:p.nombre,nit:p.nit??'',contacto:p.contacto??'',telefono:p.telefono??'',email:p.email??'',direccion:p.direccion??''})
+    setError('');setAviso('')
+  }
+  function incorporar(p:Proveedor) {
+    setLista(prev=>[...prev.filter(x=>x.id!==p.id),p].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')))
+  }
+  async function guardar(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if(ocupado)return
+    setError('');setAviso('')
+    if(!form.nombre.trim()){setError('Ingresa el nombre del proveedor.');return}
+    const opcional=(s:string)=>s.trim()||null
+    const datos:DatosProveedor={nombre:form.nombre.trim(),nit:opcional(form.nit),contacto:opcional(form.contacto),telefono:opcional(form.telefono),email:opcional(form.email),direccion:opcional(form.direccion)}
+    setOcupado(true)
+    try { incorporar(await guardarProveedor(datos,id));limpiar();setAviso('Proveedor guardado correctamente.') }
+    catch(e){setError(typeof e==='object'&&e!==null&&'code' in e&&e.code==='23505'?'Ya existe un proveedor con ese nombre o NIT.':'No se pudo guardar el proveedor. Revisa tus permisos y conexión.')}
+    finally{setOcupado(false)}
+  }
+
+  // La baja lógica preserva futuras relaciones con compras.
+  async function cambiar(p:Proveedor){
+    if(ocupado)return
+    setOcupado(true);setError('');setAviso('')
+    try{incorporar(await cambiarEstadoProveedor(p.id,!p.activo));setAviso(p.activo?'Proveedor desactivado.':'Proveedor reactivado.')}
+    catch{setError('No se pudo cambiar el estado.')}
+    finally{setOcupado(false)}
+  }
+  const visibles=lista.filter(p=>[p.nombre,p.nit,p.contacto].join(' ').toLowerCase().includes(busqueda.trim().toLowerCase()))
+  return <div style={{display:'grid',gap:'1rem'}}>
+    <form className="role-card" onSubmit={guardar}>
+      <h2>{id?'Editar proveedor':'Nuevo proveedor'}</h2>
+      <p>Directorio interno. Los datos de ensayo no deben incluir información privada real.</p>
+      <fieldset disabled={ocupado||cargando} style={{display:'grid',gap:'.8rem',border:0,padding:0,margin:0}}>
+        {campos.map(([k,t,max,tipo])=><label key={k}>{t}<input type={tipo} required={k==='nombre'} maxLength={max} value={form[k]} onChange={e=>setForm(prev=>({...prev,[k]:e.target.value}))}/></label>)}
+        <button type="submit">{ocupado?'Guardando…':'Guardar proveedor'}</button>
+        {id&&<button type="button" onClick={limpiar}>Cancelar edición</button>}
+      </fieldset>
+      {error&&<p role="alert">{error}</p>}
+      {aviso&&<p role="status">{aviso}</p>}
+    </form>
+    <div className="role-card">
+      <h2>Proveedores registrados</h2>
+      <label>Buscar<input value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Nombre, NIT o contacto"/></label>
+      {cargando?<p role="status">Cargando…</p>:!visibles.length?<p>No hay proveedores que coincidan.</p>:visibles.map(p=><article key={p.id} style={{borderBottom:'1px solid #ccc',padding:'.8rem 0'}}>
+        <strong>{p.nombre}</strong><p>{p.activo?'Activo':'Inactivo'} · NIT: {p.nit??'Sin registrar'} · Teléfono: {p.telefono??'Sin registrar'}</p>
+        <button disabled={ocupado} onClick={()=>editar(p)}>Editar</button>{' '}
+        <button disabled={ocupado} onClick={()=>void cambiar(p)}>{p.activo?'Desactivar':'Reactivar'}</button>
+      </article>)}
+    </div>
+  </div>
+}
