@@ -7,6 +7,8 @@ import type { Configuracion } from '../../services/productConfig'
 export function ProductManagement() {
   const [productos, setProductos] = useState<Configuracion[]>([])
   const [sku, setSku] = useState('')
+  const [ventaFraccion,setVentaFraccion] = useState(true)
+  const [ventaCerrada,setVentaCerrada] = useState(false)
   const [fraccion, setFraccion] = useState('')
   const [cerrado, setCerrado] = useState('')
   const [minimo, setMinimo] = useState('')
@@ -28,6 +30,8 @@ export function ProductManagement() {
   function seleccionar(id: string) {
     setSku(id); setError(''); setAviso('')
     const p = productos.find(x => x.sku === id)
+    setVentaFraccion(p?.precio_fraccion_centavos != null)
+    setVentaCerrada(p?.precio_cerrado_centavos != null)
     setFraccion(p?.precio_fraccion_centavos == null ? '' : (p.precio_fraccion_centavos / 100).toFixed(2))
     setCerrado(p?.precio_cerrado_centavos == null ? '' : (p.precio_cerrado_centavos / 100).toFixed(2))
     setMinimo(p ? String(p.minimo / (p.unidad === 'g' ? 1000 : 1)) : '')
@@ -39,10 +43,10 @@ export function ProductManagement() {
     if (!producto || ocupado) return
     setError(''); setAviso('')
     const precio = (v: string) => v.trim() === '' ? null : /^\d+(\.\d{1,2})?$/.test(v) ? Math.round(Number(v) * 100) : NaN
-    const f = precio(fraccion), c = precio(cerrado)
+    const f = ventaFraccion ? precio(fraccion) : null, c = ventaCerrada ? precio(cerrado) : null
     const m = Math.round(Number(minimo) * (producto.unidad === 'g' ? 1000 : 1))
     const formato = producto.unidad === 'g' ? /^\d+(\.\d{1,3})?$/ : /^\d+$/
-    if (f === null || !Number.isSafeInteger(f) || f <= 0 || f > 2147483647 ||
+    if ((f === null && c === null) || (ventaFraccion && f === null) || (ventaCerrada && c === null) || (f !== null && (!Number.isSafeInteger(f) || f <= 0 || f > 2147483647)) ||
       (c !== null && (!Number.isSafeInteger(c) || c <= 0 || c > 2147483647)) ||
       !formato.test(minimo) || !Number.isSafeInteger(m) || m < 0 || m > 2147483647) {
       setError('Revisa los precios positivos y el mínimo no negativo.'); return
@@ -66,8 +70,11 @@ export function ProductManagement() {
       </select></label>}
     {producto && <fieldset disabled={ocupado} style={{display:'grid',gap:'.8rem',border:0,padding:0,margin:0}}>
       <p>Presentación: {producto.unidad === 'g' ? producto.factor_envase / 1000 + ' kg' : producto.factor_envase + ' unidad(es)'}</p>
-      <label>Precio por {producto.unidad === 'g' ? 'kg' : 'unidad'} (Bs)<input required type="number" min="0.01" step="0.01" value={fraccion} onChange={e => setFraccion(e.target.value)} /></label>
-      <label>Precio envase cerrado (Bs, opcional)<input type="number" min="0.01" step="0.01" value={cerrado} onChange={e => setCerrado(e.target.value)} /></label>
+      <strong>Modalidades de venta permitidas</strong>
+      <label><input type="checkbox" checked={ventaFraccion} onChange={e=>setVentaFraccion(e.target.checked)}/> {producto.unidad==='g'?'A granel (kg)':'Unidad individual'}</label>
+      <label><input type="checkbox" checked={ventaCerrada} onChange={e=>setVentaCerrada(e.target.checked)}/> {producto.unidad==='g'?'Saco o bolsa cerrada':'Caja o paquete cerrado'}</label>
+      {ventaFraccion && <label>Precio por {producto.unidad==='g'?'kg':'unidad'} (Bs)<input required type="number" min="0.01" step="0.01" value={fraccion} onChange={e=>setFraccion(e.target.value)}/></label>}
+      {ventaCerrada && <label>Precio envase cerrado (Bs)<input required type="number" min="0.01" step="0.01" value={cerrado} onChange={e=>setCerrado(e.target.value)}/></label>}
       <label>Stock mínimo ({producto.unidad === 'g' ? 'kg' : 'unidades'})<input required type="number" min="0" step={producto.unidad === 'g' ? '0.001' : '1'} value={minimo} onChange={e => setMinimo(e.target.value)} /></label>
       <button type="submit">{ocupado ? 'Guardando…' : 'Guardar configuración'}</button>
     </fieldset>}
