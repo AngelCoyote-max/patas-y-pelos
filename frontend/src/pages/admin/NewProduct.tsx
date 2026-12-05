@@ -45,7 +45,7 @@ export function NewProduct({ onCreated }: { onCreated: () => void }) {
         p_marca:marca.trim(),p_variedad:variedad.trim(),p_categoria:categoria,
         p_unidad:unidad,p_factor:f,p_precio:p,p_cerrado:c,p_minimo:m,
       })
-      if (error) { setMensaje(error.code==='23505'?'Ya existe una referencia con esa marca, variedad, categoría y presentación, o el código está ocupado.':'No se pudo registrar el producto. Revisa los datos y permisos.'); return }
+      if (error) { setMensaje(error.code==='23505'?'El producto ya está habilitado o existe un conflicto de código. Busca la referencia en Gestión de productos antes de reintentar.':'No se pudo registrar el producto. Revisa los datos y permisos.'); return }
       setRegistrado(String(data))
     } catch { setMensaje('No se pudo completar el registro. Comprueba la conexión antes de reintentar.') }
     finally { setOcupado(false) }
@@ -53,9 +53,9 @@ export function NewProduct({ onCreated }: { onCreated: () => void }) {
 
   return <form className="role-card" onSubmit={registrar}>
     <h2>Registrar nuevo producto</h2>
-    <p>El producto comenzará sin existencias. Los ingresos se registrarán por separado.</p>
+    <p>Si el producto ya existe en el catálogo preliminar, se habilitará con su SKU original. Comenzará sin existencias; los ingresos se registrarán por separado.</p>
     <fieldset disabled={ocupado || !!registrado} style={{display:'grid',gap:'.8rem',border:0,padding:0,margin:0}}>
-      <label>SKU interno<input readOnly value={registrado || "Se genera automáticamente al guardar"}/></label>
+      <label>SKU interno<input readOnly value={registrado || "Se asigna automáticamente o se recupera el SKU existente"}/></label>
       <label>Marca<input required maxLength={100} value={marca} onChange={e=>setMarca(e.target.value)}/></label>
       <label>Variedad (incluye especie si no es alimento seco)<input required maxLength={150} placeholder="Bola de Pelos" value={variedad} onChange={e=>setVariedad(e.target.value)}/></label>
       <label>Categoría<select value={categoria} onChange={e=>{setCategoria(e.target.value);setUnidad(e.target.value.startsWith('seco_')?'g':'unidad');setFactor('');setMinimo('0')}}>{categorias.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
