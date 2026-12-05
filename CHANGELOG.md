@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 2026-12-05 — M02 y preparación de demostración
+- Alta por SKU automático, modalidades independientes de venta, precios y mínimos.
+- Gestión de proveedores, pedidos con costos privados y recepción parcial o total.
+- Autorización administrativa de ingresos con historial de movimientos y prevención de duplicados; pruebas SQL revertidas tras verificar tres sacos de 21 kg.
+- Compilación y lint del incremento de recepción verificados localmente.
+- Búsqueda pública insensible a acentos y orden de palabras; botón de limpieza de filtros y disponibilidad sin cantidades visibles.
+- Alineación de casillas en formularios administrativos; nueva compilación y prueba visual pendientes.
+- README actualizado con alcance, instrucciones y limitaciones. Caja, ventas definitivas, catálogo real e IA pendientes.
+
 ## En desarrollo — M01 y prototipo interno
 - Autenticación real con Supabase Auth y perfiles protegidos por RLS.
 - Paneles diferenciados, consulta de 30 referencias de prueba y carrito interno sin registro de ventas.
