@@ -64,8 +64,8 @@ export function InventoryDashboard({ perfil }: { perfil: Perfil }) {
         <tbody>{visibles.map(p => <tr key={p.sku}>
           <td><strong>{nombreProducto(p)}</strong><small>{p.sku}</small></td>
           <td>{categorias[p.categoria] ?? p.categoria}</td>
-          <td>{cantidad(p.stock,p.unidad)}</td><td>{cantidad(p.minimo,p.unidad)}</td>
-          <td>{moneda(p.precio_centavos)}/{p.unidad === 'g' ? 'kg' : 'und.'}</td>
+          <td>{cantidad(p.stock,p.unidad)}<small>{p.cerrados} envases cerrados · {cantidad(p.sueltos,p.unidad)} sueltos</small></td><td>{cantidad(p.minimo,p.unidad)}</td>
+          <td>{p.precio_centavos!==null&&<div>{moneda(p.precio_centavos)}/{p.unidad === 'g' ? 'kg' : 'und.'}</div>}{p.precio_cerrado_centavos!==null&&<div>{moneda(p.precio_cerrado_centavos)}/envase</div>}</td>
           <td><span className={p.stock <= p.minimo ? 'inventory-low' : 'inventory-ok'}>{p.stock === 0 ? 'Agotado' : p.stock <= p.minimo ? 'Stock bajo' : 'Disponible'}</span></td>
         </tr>)}</tbody>
       </table></div>
