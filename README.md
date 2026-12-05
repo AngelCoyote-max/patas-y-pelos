@@ -1,26 +1,59 @@
 # Patas y Pelos — Prototipo académico
 
-**Autor:** AngelCoyote-max  
-**Asignatura:** Taller de Grado I.
-
-Propuesta de sistema web para la gestión comercial de una tienda de mascotas. El título académico definitivo está pendiente de aprobación.
+**Asignatura:** Taller de Grado I  
+**Autor:** AngelCoyote-max
 
 ## Problema y objetivo
-La venta fraccionada y el control de existencias requieren un registro consistente. Se propone un sistema que centralice ventas, inventario, catálogo y apoyo a la reposición. Los beneficiarios previstos son personal, administración y clientes.
+La venta fraccionada de alimentos y el control de existencias requieren registros consistentes. El proyecto propone centralizar ventas, inventario, compras, catálogo web y apoyo a la reposición. Beneficiarios: administración, vendedores y clientes de Patas y Pelos.
 
-## Tecnologías actuales
-React, Vite, TypeScript, CSS y ESLint. Git y GitHub para control de versiones.
+## Tecnologías implementadas
+React, TypeScript, Vite, CSS, ESLint, Supabase Auth y PostgreSQL con políticas RLS. Git y GitHub para control de versiones. Gemini, Docker y el despliegue definitivo se contemplan para etapas posteriores.
 
-## Ejecución local
-Desde la raíz del repositorio, con Node.js y npm compatibles con las dependencias instaladas:
+## Estado del prototipo
+| Módulo | Estado |
+|---|---|
+| Catálogo público | 69 fichas ficticias, búsqueda y filtros; no conectado al inventario real |
+| Conozcamos a tu peludito | Cuestionario de seis pasos y recomendación por reglas; no usa Gemini |
+| Autenticación | Supabase Auth y roles admin/vendedor |
+| Inventario | Consulta de existencias de prueba por SKU, envases cerrados, unidades sueltas y alertas |
+| Productos | Alta con SKU automático, configuración de precios y modalidades de venta |
+| Proveedores | Registro, búsqueda, edición y estado activo |
+| Compras | Pedidos con varias líneas y costos restringidos a administración |
+| Recepción | Entregas parciales, autorización administrativa y aumento transaccional de stock |
+| Punto de venta | Preparación y cálculo del pedido; sin cobro, persistencia de ventas ni descuento de stock |
+| Empleados, caja y reportes | Pendientes |
+| Carrito público, pago QR real e IA | Pendientes |
+
+Las fotografías son referenciales, no fichas verificadas por marca. Créditos en la interfaz y en docs/FOTOGRAFIAS.md. Los datos de ensayo no constituyen un inventario comercial validado ni recomendaciones veterinarias.
+
+## Ejecutar localmente
+Requisitos: Git, Node.js compatible con Vite y npm. Clonar la rama de desarrollo:
+
 ```bash
-cd frontend
+git clone -b feat/base-visual https://github.com/AngelCoyote-max/patas-y-pelos.git
+cd patas-y-pelos/frontend
 npm ci
 npm run dev
 ```
-Abrir la dirección local indicada en la terminal. Para comprobar el código: `npm run lint` y `npm run build`.
 
-## Estado y alcance
-El prototipo contiene navegación, pantallas preliminares y un catálogo interactivo con 69 fichas comerciales ficticias, búsqueda y filtros por especie, categoría y disponibilidad. El catálogo utiliza una fuente de datos tipada en `frontend/src/mocks/products.ts`; aún no demuestra una venta funcional. La guía «Conozcamos a tu peludito» filtra alimentos disponibles por especie, etapa y tamaño declarado, y evita sugerencias si hay restricciones o incertidumbre. Peso y actividad se recogen únicamente como contexto. No se evalúa la calidad nutricional. Se prevé añadir un escenario de venta fraccionada con datos ficticios, actualización de stock y validación de cantidades. La evaluación futura comprobará navegación, cálculo de cantidades y rechazo de ventas sin stock. No existe autenticación real, base de datos conectada, pronóstico validado ni integración Gemini. No introducir información real.
+Abrir la URL local mostrada por Vite. El catálogo y la guía funcionan con datos de muestra sin credenciales. Para utilizar el área interna, copiar `.env.example` a `.env.local` y completar la URL y clave publicable de un proyecto Supabase autorizado con el esquema correspondiente y cuentas de prueba configuradas. Las credenciales de acceso se facilitan por separado; nunca publicar contraseñas ni claves privilegiadas. No usar datos de producción para la evaluación.
 
-Supabase, PostgreSQL, Gemini y Docker se contemplan para etapas posteriores. Las marcas son referencias de comercios bolivianos (EnvíosPet, Petkorp, Hipermaxi y PET SMART), no un inventario confirmado de Patas y Pelos. Las fotografías son genéricas por categoría, no fotografías de cada marca, y sus créditos y licencias se incluyen en la interfaz y en docs/FOTOGRAFIAS.md. Véase CHANGELOG.md para el historial de cambios.
+Las migraciones y semillas de los incrementos se encuentran en `database/`. El esquema depende de la base previa del proyecto; no se garantiza una instalación completa desde una base vacía aplicando únicamente estos incrementos.
+
+## Verificación
+```bash
+npm run build
+npm run lint
+```
+
+El 5 de diciembre de 2026 se comprobó la compilación y ESLint del incremento de recepción. Las pruebas SQL de ese incremento confirmaron recepción parcial, autorización exclusiva de administración, prevención de duplicados y aumento de tres sacos de 21 kg sin conservar datos de ensayo. Los cambios posteriores de búsqueda y estilos requieren una nueva verificación local.
+
+## Guía de evaluación
+1. Explorar el catálogo y sus filtros.
+2. Completar el cuestionario de mascota.
+3. Iniciar sesión con una cuenta de prueba administrativa.
+4. Consultar inventario, registrar/configurar producto y proveedor.
+5. Crear pedido; recibir mercancía con cuenta de vendedor; autorizar con administración.
+6. Verificar el incremento de stock y preparar una venta de demostración.
+
+El control de versiones y las limitaciones se documentan en CHANGELOG.md. No realizar ventas ni pagos reales con este prototipo.
