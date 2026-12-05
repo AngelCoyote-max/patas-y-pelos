@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Perfil } from '../../services/auth'
 import { InventoryDashboard } from '../InventoryDashboard'
 import { PointOfSale } from '../seller/PointOfSale'
+import { SupplierManagement } from './SupplierManagement'
 import { NewProduct } from './NewProduct'
 import { ProductManagement } from './ProductManagement'
 import '../RoleDashboard.css'
@@ -29,6 +30,7 @@ export function AdminDashboard({ perfil }: { perfil: Perfil }) {
         modulo === 'ventas' ? <PointOfSale /> :
         modulo === 'productos' ? <ProductManagement /> :
         modulo === 'alta' ? <NewProduct onCreated={() => setModulo('productos')} /> :
+        modulo === 'proveedores' ? <SupplierManagement /> :
         <div className="role-card"><h2>{modulos.find(m => m.id === modulo)?.titulo}</h2><p>Módulo pendiente de implementación. Todavía no permite operaciones sobre la base de datos.</p></div>}
     </div>
   </div>
