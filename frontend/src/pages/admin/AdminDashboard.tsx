@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Perfil } from '../../services/auth'
 import { CashRegister, SalesHistory } from '../CashRegister'
 import { Fractionation } from '../Fractionation'
+import { Reports } from './Reports'
 import { Receiving } from '../Receiving'
 import { InventoryDashboard } from '../InventoryDashboard'
 import { PointOfSale } from '../seller/PointOfSale'
@@ -45,6 +46,7 @@ export function AdminDashboard({ perfil }: { perfil: Perfil }) {
         modulo === 'fraccionamiento' ? <Fractionation /> :
         modulo === 'caja' ? <CashRegister /> :
         modulo === 'historial' ? <SalesHistory /> :
+        modulo === 'reportes' ? <Reports /> :
         <div className="role-card"><h2>{modulos.find(m => m.id === modulo)?.titulo}</h2><p>Módulo pendiente de implementación. Todavía no permite operaciones sobre la base de datos.</p></div>}
     </div>
   </div>
