@@ -24,7 +24,7 @@ export async function consultarConfiguracion(): Promise<Configuracion[]> {
 }
 
 // Exigimos una fila devuelta: RLS puede bloquear una edición sin lanzar error.
-export async function guardarConfiguracion(sku: string, fraccion: number, cerrado: number | null, minimo: number): Promise<Saldo> {
+export async function guardarConfiguracion(sku: string, fraccion: number | null, cerrado: number | null, minimo: number): Promise<Saldo> {
   if (!supabase) throw new Error('Conexión no configurada.')
   const { data, error } = await supabase.from('m02_existencias')
     .update({ precio_fraccion_centavos: fraccion, precio_cerrado_centavos: cerrado, minimo })
