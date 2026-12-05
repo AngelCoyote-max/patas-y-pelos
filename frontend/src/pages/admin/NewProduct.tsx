@@ -9,7 +9,6 @@ const categorias = [
 ]
 
 export function NewProduct({ onCreated }: { onCreated: () => void }) {
-  const [sku,setSku] = useState('')
   const [marca,setMarca] = useState('')
   const [variedad,setVariedad] = useState('')
   const [categoria,setCategoria] = useState('seco_gato')
@@ -20,11 +19,12 @@ export function NewProduct({ onCreated }: { onCreated: () => void }) {
   const [minimo,setMinimo] = useState('0')
   const [ocupado,setOcupado] = useState(false)
   const [mensaje,setMensaje] = useState('')
+  const [registrado,setRegistrado] = useState('')
 
   // Validamos las unidades antes de llamar a la transacción de alta.
   async function registrar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!supabase || ocupado) return
+    if (!supabase || ocupado || registrado) return
     setMensaje('')
     const entero = (v: string, escala: number) => {
       const formato = escala === 1000 ? /^\d+(\.\d{1,3})?$/ : escala === 100 ? /^\d+(\.\d{1,2})?$/ : /^\d+$/
@@ -35,18 +35,18 @@ export function NewProduct({ onCreated }: { onCreated: () => void }) {
     const c = cerrado.trim() ? entero(cerrado,100) : null
     const m = entero(minimo,unidad==='g'?1000:1)
     const valido = (n:number) => Number.isSafeInteger(n) && n>=0 && n<=2147483647
-    if (!/^PP-[A-Z0-9-]{3,40}$/.test(sku.trim().toUpperCase()) || !marca.trim() || !variedad.trim() ||
+    if (!marca.trim() || !variedad.trim() ||
         !valido(f) || f===0 || !valido(p) || p===0 || !valido(m) || (c!==null && (!valido(c)||c===0))) {
-      setMensaje('Revisa el SKU, los nombres y las cantidades. Los precios y la presentación deben ser positivos.'); return
+      setMensaje('Revisa los nombres y las cantidades. Los precios y la presentación deben ser positivos.'); return
     }
     setOcupado(true)
     try {
-      const { error } = await supabase.rpc('m02_registrar_producto',{
-        p_sku:sku.trim().toUpperCase(),p_marca:marca.trim(),p_variedad:variedad.trim(),p_categoria:categoria,
+      const { data, error } = await supabase.rpc('m02_alta_automatica',{
+        p_marca:marca.trim(),p_variedad:variedad.trim(),p_categoria:categoria,
         p_unidad:unidad,p_factor:f,p_precio:p,p_cerrado:c,p_minimo:m,
       })
-      if (error) { setMensaje(error.code==='23505'?'El SKU ya existe. Usa una referencia diferente.':'No se pudo registrar el producto. Revisa los datos y permisos.'); return }
-      onCreated()
+      if (error) { setMensaje(error.code==='23505'?'Ya existe una referencia con esa marca, variedad, categoría y presentación, o el código está ocupado.':'No se pudo registrar el producto. Revisa los datos y permisos.'); return }
+      setRegistrado(String(data))
     } catch { setMensaje('No se pudo completar el registro. Comprueba la conexión antes de reintentar.') }
     finally { setOcupado(false) }
   }
@@ -54,8 +54,8 @@ export function NewProduct({ onCreated }: { onCreated: () => void }) {
   return <form className="role-card" onSubmit={registrar}>
     <h2>Registrar nuevo producto</h2>
     <p>El producto comenzará sin existencias. Los ingresos se registrarán por separado.</p>
-    <fieldset disabled={ocupado} style={{display:'grid',gap:'.8rem',border:0,padding:0,margin:0}}>
-      <label>SKU interno<input required maxLength={43} placeholder="PP-094" value={sku} onChange={e=>setSku(e.target.value.toUpperCase())}/></label>
+    <fieldset disabled={ocupado || !!registrado} style={{display:'grid',gap:'.8rem',border:0,padding:0,margin:0}}>
+      <label>SKU interno<input readOnly value={registrado || "Se genera automáticamente al guardar"}/></label>
       <label>Marca<input required maxLength={100} value={marca} onChange={e=>setMarca(e.target.value)}/></label>
       <label>Variedad (incluye especie si no es alimento seco)<input required maxLength={150} placeholder="Bola de Pelos" value={variedad} onChange={e=>setVariedad(e.target.value)}/></label>
       <label>Categoría<select value={categoria} onChange={e=>{setCategoria(e.target.value);setUnidad(e.target.value.startsWith('seco_')?'g':'unidad');setFactor('');setMinimo('0')}}>{categorias.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
@@ -68,5 +68,6 @@ export function NewProduct({ onCreated }: { onCreated: () => void }) {
       <button type="submit">{ocupado?'Registrando…':'Registrar producto'}</button>
     </fieldset>
     {mensaje && <p role="alert">{mensaje}</p>}
+    {registrado && <div role="status"><p>Producto registrado correctamente: <strong>{registrado}</strong></p><button type="button" onClick={onCreated}>Ir a gestión de productos</button></div>}
   </form>
 }
