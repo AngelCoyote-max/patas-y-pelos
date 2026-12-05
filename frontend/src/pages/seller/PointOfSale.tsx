@@ -37,6 +37,9 @@ export function PointOfSale() {
   const producto = productos.find(p => p.sku === sku)
   const modalidad = producto?.precio_centavos===null ? 'cerrado' : producto?.precio_cerrado_centavos===null ? 'fraccion' : modo
   const encontrados = productos.filter(p => normalizarBusqueda(nombre(p) + ' ' + p.sku).includes(normalizarBusqueda(busqueda)))
+  const disponible = producto ? (modalidad==='cerrado'?producto.cerrados:producto.sueltos) : 0
+  const enPedido = lineas.find(l=>l.producto.sku===sku&&l.modo===modalidad)?.cantidad??0
+  const restante = Math.max(0,disponible-enPedido)
   const total = lineas.reduce((s, l) => s + subtotal(l), 0)
 
   // Convertimos kilos a gramos enteros y acumulamos cantidades por producto.
@@ -49,7 +52,7 @@ export function PointOfSale() {
     const n = Math.round(Number(cantidad) * (modalidad==='fraccion' && producto.unidad === 'g' ? 1000 : 1))
     const anterior = lineas.find(l => l.producto.sku === producto.sku && l.modo===modalidad)?.cantidad ?? 0
     if (!Number.isSafeInteger(n) || n <= 0 || n + anterior > (modalidad==='cerrado'?producto.cerrados:producto.sueltos)) {
-      setAviso('Cantidad inválida o existencias insuficientes.'); return
+      setAviso('Cantidad inválida o superior al saldo disponible para este pedido.'); return
     }
     setLineas(actual => [...actual.filter(l => l.producto.sku !== producto.sku || l.modo!==modalidad), { producto, cantidad: n + anterior, modo:modalidad }])
     setCantidad('1')
@@ -86,10 +89,13 @@ export function PointOfSale() {
         {producto && <>
           <label>Modalidad de venta<select value={modalidad} onChange={e=>{setModo(e.target.value as 'fraccion'|'cerrado');setCantidad('1')}}>{producto.precio_centavos!==null&&<option value="fraccion">{producto.unidad==='g'?'A granel':'Unidad individual'}</option>}{producto.precio_cerrado_centavos!==null&&<option value="cerrado">Envase cerrado</option>}</select></label>
           <p>Precio: {dinero((modalidad==='cerrado'?producto.precio_cerrado_centavos:producto.precio_centavos)??0)} · Disponible: {modalidad==='cerrado'?producto.cerrados+' envases':cantidadTexto(producto.sueltos,producto)}</p>
+          <p>Sacos o envases cerrados: {producto.cerrados} · Sueltos: {cantidadTexto(producto.sueltos,producto)}</p>
+          {restante===0&&<p role="status">{disponible===0?(modalidad==='fraccion'&&producto.cerrados>0?'Sin stock suelto. Utiliza Apertura de envases antes de vender.':'Sin existencias para esta modalidad.'):'Toda la existencia disponible ya está en el pedido.'}</p>}
+          {restante>0&&<p>Disponible para agregar: {modalidad==='cerrado'?restante+' envases':cantidadTexto(restante,producto)}</p>}
           {!producto.precio_confirmado && <p>Precio de demostración, pendiente de validación.</p>}
           <label>Cantidad ({modalidad==='cerrado'?'envases':producto.unidad === 'g' ? 'kg' : 'unidades'})<input type="number" min={modalidad==='fraccion' && producto.unidad === 'g' ? '0.001' : '1'} step={modalidad==='fraccion' && producto.unidad === 'g' ? '0.001' : '1'} value={cantidad} onChange={e => setCantidad(e.target.value)} /></label>
           {modalidad==='fraccion' && producto.unidad === 'g' && <div className="pos-presets">{[0.25,0.5,1,2,2.5,5].map(n => <button type="button" key={n} onClick={() => setCantidad(String(n))}>{n} kg</button>)}</div>}
-          <button disabled={ocupado||!!intento} onClick={agregar}>Agregar al pedido</button>
+          <button disabled={ocupado||!!intento||restante===0} onClick={agregar}>Agregar al pedido</button>
         </>}
         {aviso && <p role="alert">{aviso}</p>}
       </>}
