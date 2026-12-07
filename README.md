@@ -20,8 +20,12 @@ React, TypeScript, Vite, CSS, ESLint, Supabase Auth y PostgreSQL con políticas 
 | Proveedores | Registro, búsqueda, edición y estado activo |
 | Compras | Pedidos con varias líneas y costos restringidos a administración |
 | Recepción | Entregas parciales, autorización administrativa y aumento transaccional de stock |
-| Punto de venta | Preparación y cálculo del pedido; sin cobro, persistencia de ventas ni descuento de stock |
-| Empleados, caja y reportes | Pendientes |
+| Punto de venta | Registro transaccional de ventas, validación de precios y descuento de existencias; ensayo confirmado por el usuario |
+| Caja | Apertura, movimientos de ventas, arqueo y cierre; apertura comprobada en navegador, cierre probado en SQL |
+| Fraccionamiento | Apertura auditada de envases; conservación de stock probada en SQL |
+| Historial de ventas | Consulta por rol; aceptación integral pendiente |
+| Reportes | Indicadores, filtros de fecha, ranking y alertas; prueba SQL aprobada, interfaz pendiente de aceptación |
+| Empleados y pagos a proveedores | Pendientes |
 | Carrito público, pago QR real e IA | Pendientes |
 
 Las fotografías son referenciales, no fichas verificadas por marca. Créditos en la interfaz y en docs/FOTOGRAFIAS.md. Los datos de ensayo no constituyen un inventario comercial validado ni recomendaciones veterinarias.
@@ -46,7 +50,7 @@ npm run build
 npm run lint
 ```
 
-El 5 de diciembre de 2026 se comprobó la compilación y ESLint del incremento de recepción. Las pruebas SQL de ese incremento confirmaron recepción parcial, autorización exclusiva de administración, prevención de duplicados y aumento de tres sacos de 21 kg sin conservar datos de ensayo. Los cambios posteriores de búsqueda y estilos requieren una nueva verificación local.
+El 5 de diciembre de 2026 se comprobó la compilación y ESLint del incremento de recepción. Las pruebas SQL de ese incremento confirmaron recepción parcial, autorización exclusiva de administración, prevención de duplicados y aumento de tres sacos de 21 kg sin conservar datos de ensayo. Los incrementos posteriores de caja, ventas, fraccionamiento y reportes cuentan con pruebas SQL específicas. La apertura de caja y una venta fueron confirmadas por el usuario en navegador. No consta una compilación y lint de la última revisión; ejecutar ambos antes de liberar una versión.
 
 ## Guía de evaluación
 1. Explorar el catálogo y sus filtros.
@@ -54,6 +58,10 @@ El 5 de diciembre de 2026 se comprobó la compilación y ESLint del incremento d
 3. Iniciar sesión con una cuenta de prueba administrativa.
 4. Consultar inventario, registrar/configurar producto y proveedor.
 5. Crear pedido; recibir mercancía con cuenta de vendedor; autorizar con administración.
-6. Verificar el incremento de stock y preparar una venta de demostración.
+6. Verificar el incremento de stock y, si corresponde, abrir un envase para venta fraccionada.
+7. Abrir caja, registrar una venta de ensayo, verificar stock e historial.
+8. Consultar reportes como administrador y realizar arqueo y cierre.
+
+El QR representa una confirmación manual del pago, no una integración bancaria. Véase [documentación técnica](docs/INDICE.md) para requisitos, arquitectura, datos, seguridad y pruebas.
 
 El control de versiones y las limitaciones se documentan en CHANGELOG.md. No realizar ventas ni pagos reales con este prototipo.
