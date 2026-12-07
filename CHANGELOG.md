@@ -1,5 +1,20 @@
 # Registro de cambios
 
+## 2026-12-07 — Consolidación documental
+- Actualización del estado del prototipo, arquitectura, reglas de negocio, seguridad, datos y pruebas pendientes.
+- No incluye cambios funcionales ni certificación de seguridad.
+
+## 2026-12-05 — Caja, ventas, fraccionamiento y reportes
+- `9539cf0`: caja compartida, movimientos y ventas atómicas; precios y stock verificados en servidor.
+- `b8d68a9`: conexión del punto de venta; apertura/cierre e historial en paneles internos.
+- Ensayo SQL revertido: Bs 200 de fondo, Bs 64 en efectivo, Bs 32 QR, saldo Bs 264, diferencia de arqueo -Bs 1; 3 kg descontados, duplicado bloqueado.
+- `c4552a3`: apertura auditada de envases; ensayo revertido de 2 sacos de 15 kg, apertura de uno y conservación de 30 kg.
+- `5015353`: disponibilidad por modalidad y bloqueo visual de agotados.
+- `04a2353`: reportes administrativos por fecha local; acceso de vendedor rechazado.
+- `a14e80a`: integración visual de indicadores, ranking y alertas.
+- Usuario confirmó apertura y una venta de ensayo en navegador. Compilación/lint de última revisión y aceptación integral pendientes.
+- Pagos a proveedores, empleados, catálogo conectado y Gemini pendientes.
+
 ## 2026-12-05 — M02 y preparación de demostración
 - Alta por SKU automático, modalidades independientes de venta, precios y mínimos.
 - Gestión de proveedores, pedidos con costos privados y recepción parcial o total.
