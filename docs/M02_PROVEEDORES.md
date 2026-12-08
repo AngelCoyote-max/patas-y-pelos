@@ -41,4 +41,11 @@ Asesor de seguridad: sin advertencias nuevas del módulo; persisten tres funcion
 7. Usar Modificar costo y guardar el nuevo precio; consultar historial.
 
 ## Pendientes y límites
-No se ha ejecutado build/lint ni aceptación en navegador del incremento. Falta comparar ofertas entre proveedores en una vista común, agenda semanal global, alertas de variación y reposición, edición de datos de contactos desde la interfaz, consulta visual de auditoría general, alta de ofertas sin SKU previo, integración automática de costo de referencia en pedidos, control de concurrencia de ediciones y revisión de normalización de marcas. La agenda no calcula fechas quincenales/mensuales exactas. No se certifica seguridad integral ni disponibilidad para producción.
+No se ha ejecutado build/lint ni aceptación en navegador del incremento. Falta comparar ofertas entre proveedores en una vista común, agenda semanal global, alertas de variación y reposición, edición de datos de contactos desde la interfaz, consulta visual de auditoría general, integración automática de costo de referencia en pedidos, control de concurrencia de ediciones y revisión de normalización de marcas. La agenda no calcula fechas quincenales/mensuales exactas. No se certifica seguridad integral ni disponibilidad para producción.
+
+## 2026-12-07 — Archivo y ofertas libres
+- Archivo lógico con confirmación, filtro de eliminados y restauración como inactivo; se preservan relaciones e historial. No se concede DELETE.
+- Ofertas sin SKU previo, con nombre, marca (usar «Sin marca» cuando corresponda), categoría, etapa, tamaño, condición, variante y presentación; costo en centavos e historial automático. No crean existencias.
+- Migración m02_proveedor_archivo_ofertas_libres.sql (f05d69f); interfaz 028f9b8, 07fd464, c4cf3f9, ba26d72. Corrección de carga React e1ec807.
+- Prueba SQL revertida: alta de alimento y arnés, cambio de costo, dos eventos históricos, rechazo de etapa en arena, archivo y restauración, conservación de ofertas, bloqueo de alta libre con proveedor archivado y aislamiento del vendedor. Aprobada; asesor sin advertencias nuevas.
+- Pendientes: build/lint y navegador, vinculación posterior de oferta libre a SKU, comparador global, agenda global y verificación integral de operaciones antiguas sobre archivados.
