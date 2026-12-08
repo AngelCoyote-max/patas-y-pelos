@@ -17,7 +17,7 @@ React, TypeScript, Vite, CSS, ESLint, Supabase Auth y PostgreSQL con políticas 
 | Autenticación | Supabase Auth y roles admin/vendedor |
 | Inventario | Consulta de existencias de prueba por SKU, envases cerrados, unidades sueltas y alertas |
 | Productos | Alta con SKU automático, configuración de precios y modalidades de venta |
-| Proveedores | Registro, búsqueda, edición y estado activo |
+| Proveedores | Alta conjunta con catálogo de ofertas, categorías y costos históricos; contactos, visitas, edición, archivo y restauración. Pruebas SQL aprobadas; aceptación visual pendiente |
 | Compras | Pedidos con varias líneas y costos restringidos a administración |
 | Recepción | Entregas parciales, autorización administrativa y aumento transaccional de stock |
 | Punto de venta | Registro transaccional de ventas, validación de precios y descuento de existencias; ensayo confirmado por el usuario |
