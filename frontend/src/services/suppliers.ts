@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 
 export type DatosProveedor = {
+  tipo: 'fabricante' | 'distribuidor' | 'independiente'; observaciones: string | null;
   nombre: string; nit: string | null; contacto: string | null;
   telefono: string | null; email: string | null; direccion: string | null
 }
