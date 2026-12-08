@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { SupplierNewOffers } from './SupplierNewOffers'
 import { supabase } from '../../lib/supabase'
 
 type Contacto={id:string;nombre:string;telefono:string|null;zona:string|null;activo:boolean}
@@ -94,7 +95,8 @@ export function SupplierSupply({proveedorId}:{proveedorId:string}){
  <label>Motivo opcional<input maxLength={500} value={motivo} onChange={e=>setMotivo(e.target.value)}/></label>
  <button type="button" disabled={!sku||!/^\d+(\.\d{1,2})?$/.test(costo)||Number(costo)<=0||Number(costo)>1000000} onClick={()=>void operar(()=>{const datos={costo_centavos:Math.round(Number(costo)*100),motivo:motivo.trim()||null};return ofertas.some(o=>o.sku===sku)?supabase!.from('m02_proveedor_ofertas').update(datos).eq('proveedor_id',proveedorId).eq('sku',sku):supabase!.from('m02_proveedor_ofertas').insert({...datos,proveedor_id:proveedorId,sku})})}>Guardar costo</button>
  </fieldset>
- <h4>Historial de precios</h4>
+ <SupplierNewOffers proveedorId={proveedorId}/>
+ <h4>Historial de precios de productos del catálogo</h4>
  {historial.map(h=><p key={h.id}>{etiqueta(h.sku)} · {new Date(h.fecha).toLocaleString('es-BO',{timeZone:'America/La_Paz'})} · {h.anterior_centavos===null?'Alta': 'Bs '+moneda(h.anterior_centavos)} → Bs {moneda(h.nuevo_centavos)} · {h.motivo??'Sin motivo'}</p>)}
  </section>
 }
