@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 
 type Contacto={id:string;nombre:string;telefono:string|null;zona:string|null;activo:boolean}
@@ -7,6 +7,19 @@ type Oferta={sku:string;costo_centavos:number;activo:boolean}
 type Precio={id:string;sku:string;anterior_centavos:number|null;nuevo_centavos:number;fecha:string;motivo:string|null}
 const diasSemana=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo']
 const moneda=(n:number)=>(n/100).toFixed(2)
+// Consultar datos externos sin modificar el estado de React.
+async function consultarAbastecimiento(proveedorId:string){
+  if(!supabase)throw new Error('Sin conexión')
+  const r=await Promise.all([
+   supabase.from('m02_proveedor_contactos').select('*').eq('proveedor_id',proveedorId),
+   supabase.from('catalogo_preparacion').select('sku,marca,variedad,peso_envase_g,unidades_caja,volumen_envase_ml').order('marca'),
+   supabase.from('m02_proveedor_ofertas').select('sku,costo_centavos,activo').eq('proveedor_id',proveedorId),
+   supabase.from('m02_proveedor_precios_historial').select('*').eq('proveedor_id',proveedorId).order('fecha',{ascending:false}),
+   supabase.from('m02_proveedor_visitas').select('*').eq('proveedor_id',proveedorId).maybeSingle(),
+   supabase.from('m02_proveedor_marcas').select('marca').eq('proveedor_id',proveedorId)])
+  for(const x of r)if(x.error)throw x.error
+ return r
+}
 export function SupplierSupply({proveedorId}:{proveedorId:string}){
  const [contactos,setContactos]=useState<Contacto[]>([])
  const [catalogo,setCatalogo]=useState<Producto[]>([])
@@ -27,28 +40,26 @@ export function SupplierSupply({proveedorId}:{proveedorId:string}){
  const [ocupado,setOcupado]=useState(true)
  const [error,setError]=useState('')
  const [aviso,setAviso]=useState('')
- // Cada consulta respeta los permisos RLS del administrador.
- async function cargar(){
-  if(!supabase)throw new Error('Sin conexión')
-  const r=await Promise.all([
-   supabase.from('m02_proveedor_contactos').select('*').eq('proveedor_id',proveedorId),
-   supabase.from('catalogo_preparacion').select('sku,marca,variedad,peso_envase_g,unidades_caja,volumen_envase_ml').order('marca'),
-   supabase.from('m02_proveedor_ofertas').select('sku,costo_centavos,activo').eq('proveedor_id',proveedorId),
-   supabase.from('m02_proveedor_precios_historial').select('*').eq('proveedor_id',proveedorId).order('fecha',{ascending:false}),
-   supabase.from('m02_proveedor_visitas').select('*').eq('proveedor_id',proveedorId).maybeSingle(),
-   supabase.from('m02_proveedor_marcas').select('marca').eq('proveedor_id',proveedorId)])
-  for(const x of r)if(x.error)throw x.error
+ // Aplicar únicamente resultados de consultas completadas.
+ const aplicar=useCallback((r:Awaited<ReturnType<typeof consultarAbastecimiento>>)=>{
   setContactos((r[0].data??[]) as Contacto[]);setCatalogo((r[1].data??[]) as Producto[])
   setOfertas((r[2].data??[]) as Oferta[]);setHistorial((r[3].data??[]) as Precio[])
   const v=r[4].data as {dias:number[];frecuencia:string;horario:string|null;modalidad:string}|null
   if(v){setDias(v.dias);setFrecuencia(v.frecuencia);setHorario(v.horario??'');setModalidad(v.modalidad)}
   setMarcas(((r[5].data??[]) as {marca:string}[]).map(x=>x.marca))
- }
- useEffect(()=>{void cargar().catch(()=>setError('No se pudo cargar el abastecimiento.')).finally(()=>setOcupado(false))},[proveedorId]) // eslint-disable-line react-hooks/exhaustive-deps
+ },[])
+ // Ignorar respuestas de una vista que ya fue desmontada.
+ useEffect(()=>{
+  let vigente=true
+  void consultarAbastecimiento(proveedorId).then(r=>{if(vigente)aplicar(r)})
+   .catch(()=>{if(vigente)setError('No se pudo cargar el abastecimiento.')})
+   .finally(()=>{if(vigente)setOcupado(false)})
+  return ()=>{vigente=false}
+ },[proveedorId,aplicar])
  async function operar(fn:()=>PromiseLike<{error:unknown}>){
   if(ocupado)return
   setOcupado(true);setError('');setAviso('')
-  try{const r=await fn();if(r.error)throw r.error;await cargar();setAviso('Cambios guardados.')}
+  try{const r=await fn();if(r.error)throw r.error;aplicar(await consultarAbastecimiento(proveedorId));setAviso('Cambios guardados.')}
   catch{setError('No se pudo completar la operación. Revisa datos, permisos y conexión.')}
   finally{setOcupado(false)}
  }
