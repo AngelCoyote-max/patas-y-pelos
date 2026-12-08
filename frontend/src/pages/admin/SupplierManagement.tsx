@@ -1,7 +1,7 @@
 import { SupplierSupply } from './SupplierSupply'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { consultarProveedores, guardarProveedor, cambiarEstadoProveedor } from '../../services/suppliers'
+import { consultarProveedores, guardarProveedor, cambiarEstadoProveedor, archivarProveedor } from '../../services/suppliers'
 import type { Proveedor, DatosProveedor } from '../../services/suppliers'
 
 const campos = [
@@ -19,6 +19,7 @@ export function SupplierManagement() {
   const [tipo,setTipo]=useState<'fabricante'|'distribuidor'|'independiente'>('distribuidor')
   const [detalle,setDetalle]=useState<string>()
   const [id,setId] = useState<string>()
+  const [verArchivados,setVerArchivados]=useState(false)
   const [busqueda,setBusqueda] = useState('')
   const [cargando,setCargando] = useState(true)
   const [ocupado,setOcupado] = useState(false)
@@ -64,7 +65,14 @@ export function SupplierManagement() {
     catch{setError('No se pudo cambiar el estado.')}
     finally{setOcupado(false)}
   }
-  const visibles=lista.filter(p=>[p.nombre,p.nit,p.contacto].join(' ').toLowerCase().includes(busqueda.trim().toLowerCase()))
+  async function archivar(p:Proveedor){
+    if(ocupado||!window.confirm(p.archivado?'¿Restaurar al directorio como inactivo?':'¿Eliminar del directorio? Se conservará el historial.'))return
+    setOcupado(true);setError('');setAviso('')
+    try{incorporar(await archivarProveedor(p.id,!p.archivado));if(id===p.id)limpiar();setDetalle(undefined);setAviso(p.archivado?'Proveedor restaurado.':'Proveedor eliminado del directorio.')}
+    catch{setError('No se pudo cambiar el archivo del proveedor.')}
+    finally{setOcupado(false)}
+  }
+  const visibles=lista.filter(p=>p.archivado===verArchivados).filter(p=>[p.nombre,p.nit,p.contacto].join(' ').toLowerCase().includes(busqueda.trim().toLowerCase()))
   return <div style={{display:'grid',gap:'1rem'}}>
     <form className="role-card" onSubmit={guardar}>
       <h2>{id?'Editar proveedor':'Nuevo proveedor'}</h2>
@@ -80,12 +88,14 @@ export function SupplierManagement() {
     </form>
     <div className="role-card">
       <h2>Proveedores registrados</h2>
+      <label><input type="checkbox" checked={verArchivados} onChange={e=>{setVerArchivados(e.target.checked);setDetalle(undefined)}}/> Ver eliminados</label>
       <label>Buscar<input value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Nombre, NIT o contacto"/></label>
       {cargando?<p role="status">Cargando…</p>:!visibles.length?<p>No hay proveedores que coincidan.</p>:visibles.map(p=><article key={p.id} style={{borderBottom:'1px solid #ccc',padding:'.8rem 0'}}>
         <strong>{p.nombre}</strong> · {p.tipo}<p>{p.activo?'Activo':'Inactivo'} · NIT: {p.nit??'Sin registrar'} · Teléfono: {p.telefono??'Sin registrar'}</p>
-        <button disabled={ocupado} onClick={()=>setDetalle(detalle===p.id?undefined:p.id)}>Abastecimiento</button>{' '}
+        {!p.archivado&&<><button disabled={ocupado} onClick={()=>setDetalle(detalle===p.id?undefined:p.id)}>Abastecimiento</button>{' '}
         <button disabled={ocupado} onClick={()=>editar(p)}>Editar</button>{' '}
-        <button disabled={ocupado} onClick={()=>void cambiar(p)}>{p.activo?'Desactivar':'Reactivar'}</button>
+        <button disabled={ocupado} onClick={()=>void cambiar(p)}>{p.activo?'Desactivar':'Reactivar'}</button></>}{' '}
+        <button disabled={ocupado} onClick={()=>void archivar(p)}>{p.archivado?'Restaurar':'Eliminar'}</button>
       {detalle===p.id&&<SupplierSupply key={p.id} proveedorId={p.id}/>}
       </article>)}
     </div>
