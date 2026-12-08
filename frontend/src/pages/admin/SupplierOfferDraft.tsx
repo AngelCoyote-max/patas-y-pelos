@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { categorias, inicial, opciones } from './SupplierNewOffers'
-import type { Categoria } from './SupplierNewOffers'
+import { categorias, inicial, opciones } from './supplierOfferConfig'
+import type { Categoria } from './supplierOfferConfig'
 import type { OfertaInicial } from '../../services/suppliers'
 
 // Las ofertas permanecen en memoria hasta confirmar el registro completo.
