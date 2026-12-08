@@ -1,3 +1,4 @@
+import { SupplierSupply } from './SupplierSupply'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { consultarProveedores, guardarProveedor, cambiarEstadoProveedor } from '../../services/suppliers'
@@ -7,14 +8,16 @@ const campos = [
   ['nombre','Nombre o razón social',150,'text'],
   ['nit','NIT',30,'text'], ['contacto','Persona de contacto',150,'text'],
   ['telefono','Teléfono',40,'tel'], ['email','Correo electrónico',254,'email'],
-  ['direccion','Dirección',250,'text'],
+  ['direccion','Dirección',250,'text'], ['observaciones','Observaciones',1000,'text'],
 ] as const
 type Formulario = Record<(typeof campos)[number][0],string>
-const vacio: Formulario = { nombre:'',nit:'',contacto:'',telefono:'',email:'',direccion:'' }
+const vacio: Formulario = { nombre:'',nit:'',contacto:'',telefono:'',email:'',direccion:'',observaciones:'' }
 
 export function SupplierManagement() {
   const [lista,setLista] = useState<Proveedor[]>([])
   const [form,setForm] = useState<Formulario>(vacio)
+  const [tipo,setTipo]=useState<'fabricante'|'distribuidor'|'independiente'>('distribuidor')
+  const [detalle,setDetalle]=useState<string>()
   const [id,setId] = useState<string>()
   const [busqueda,setBusqueda] = useState('')
   const [cargando,setCargando] = useState(true)
@@ -31,10 +34,10 @@ export function SupplierManagement() {
     return ()=>{activo=false}
   },[])
 
-  function limpiar() { setId(undefined);setForm(vacio);setError('');setAviso('') }
+  function limpiar() { setId(undefined);setTipo('distribuidor');setForm(vacio);setError('');setAviso('') }
   function editar(p:Proveedor) {
-    setId(p.id)
-    setForm({nombre:p.nombre,nit:p.nit??'',contacto:p.contacto??'',telefono:p.telefono??'',email:p.email??'',direccion:p.direccion??''})
+    setId(p.id);setTipo(p.tipo)
+    setForm({nombre:p.nombre,nit:p.nit??'',contacto:p.contacto??'',telefono:p.telefono??'',email:p.email??'',direccion:p.direccion??'',observaciones:p.observaciones??''})
     setError('');setAviso('')
   }
   function incorporar(p:Proveedor) {
@@ -46,7 +49,7 @@ export function SupplierManagement() {
     setError('');setAviso('')
     if(!form.nombre.trim()){setError('Ingresa el nombre del proveedor.');return}
     const opcional=(s:string)=>s.trim()||null
-    const datos:DatosProveedor={nombre:form.nombre.trim(),nit:opcional(form.nit),contacto:opcional(form.contacto),telefono:opcional(form.telefono),email:opcional(form.email),direccion:opcional(form.direccion)}
+    const datos:DatosProveedor={tipo,observaciones:opcional(form.observaciones),nombre:form.nombre.trim(),nit:opcional(form.nit),contacto:opcional(form.contacto),telefono:opcional(form.telefono),email:opcional(form.email),direccion:opcional(form.direccion)}
     setOcupado(true)
     try { incorporar(await guardarProveedor(datos,id));limpiar();setAviso('Proveedor guardado correctamente.') }
     catch(e){setError(typeof e==='object'&&e!==null&&'code' in e&&e.code==='23505'?'Ya existe un proveedor con ese nombre o NIT.':'No se pudo guardar el proveedor. Revisa tus permisos y conexión.')}
@@ -55,7 +58,7 @@ export function SupplierManagement() {
 
   // La baja lógica preserva futuras relaciones con compras.
   async function cambiar(p:Proveedor){
-    if(ocupado)return
+    if(ocupado||!window.confirm(p.activo?'¿Desactivar proveedor? Se conservarán sus compras.':'¿Reactivar proveedor?'))return
     setOcupado(true);setError('');setAviso('')
     try{incorporar(await cambiarEstadoProveedor(p.id,!p.activo));setAviso(p.activo?'Proveedor desactivado.':'Proveedor reactivado.')}
     catch{setError('No se pudo cambiar el estado.')}
@@ -67,6 +70,7 @@ export function SupplierManagement() {
       <h2>{id?'Editar proveedor':'Nuevo proveedor'}</h2>
       <p>Directorio interno. Los datos de ensayo no deben incluir información privada real.</p>
       <fieldset disabled={ocupado||cargando} style={{display:'grid',gap:'.8rem',border:0,padding:0,margin:0}}>
+        <label>Tipo de proveedor<select value={tipo} onChange={e=>setTipo(e.target.value as typeof tipo)}><option value="fabricante">Fabricante</option><option value="distribuidor">Distribuidor o mayorista</option><option value="independiente">Independiente</option></select></label>
         {campos.map(([k,t,max,tipo])=><label key={k}>{t}<input type={tipo} required={k==='nombre'} maxLength={max} value={form[k]} onChange={e=>setForm(prev=>({...prev,[k]:e.target.value}))}/></label>)}
         <button type="submit">{ocupado?'Guardando…':'Guardar proveedor'}</button>
         {id&&<button type="button" onClick={limpiar}>Cancelar edición</button>}
@@ -78,9 +82,11 @@ export function SupplierManagement() {
       <h2>Proveedores registrados</h2>
       <label>Buscar<input value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Nombre, NIT o contacto"/></label>
       {cargando?<p role="status">Cargando…</p>:!visibles.length?<p>No hay proveedores que coincidan.</p>:visibles.map(p=><article key={p.id} style={{borderBottom:'1px solid #ccc',padding:'.8rem 0'}}>
-        <strong>{p.nombre}</strong><p>{p.activo?'Activo':'Inactivo'} · NIT: {p.nit??'Sin registrar'} · Teléfono: {p.telefono??'Sin registrar'}</p>
+        <strong>{p.nombre}</strong> · {p.tipo}<p>{p.activo?'Activo':'Inactivo'} · NIT: {p.nit??'Sin registrar'} · Teléfono: {p.telefono??'Sin registrar'}</p>
+        <button disabled={ocupado} onClick={()=>setDetalle(detalle===p.id?undefined:p.id)}>Abastecimiento</button>{' '}
         <button disabled={ocupado} onClick={()=>editar(p)}>Editar</button>{' '}
         <button disabled={ocupado} onClick={()=>void cambiar(p)}>{p.activo?'Desactivar':'Reactivar'}</button>
+      {detalle===p.id&&<SupplierSupply key={p.id} proveedorId={p.id}/>}
       </article>)}
     </div>
   </div>
