@@ -37,3 +37,12 @@ export async function archivarProveedor(id:string,archivado:boolean):Promise<Pro
  if(error)throw error
  return data as Proveedor
 }
+
+export type OfertaInicial={nombre:string;marca:string;categoria:string;etapa:string|null;tamano:string|null;condicion:string|null;variante:string|null;presentacion:string;costo_centavos:number;motivo:string|null}
+// Alta conjunta: el servidor revierte todas las filas si alguna oferta falla.
+export async function registrarProveedorConOfertas(datos:DatosProveedor,ofertas:OfertaInicial[]):Promise<Proveedor>{
+ if(!supabase)throw new Error('Conexión no configurada.')
+ const {data,error}=await supabase.rpc('m02_registrar_proveedor_con_ofertas',{p_datos:datos,p_ofertas:ofertas})
+ if(error)throw error
+ return data as Proveedor
+}
