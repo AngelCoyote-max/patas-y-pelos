@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 
-const categorias=[['seco_perro','Alimento seco perro'],['seco_gato','Alimento seco gato'],['humedo_perro','Alimento húmedo perro'],['humedo_gato','Alimento húmedo gato'],['arena','Arenas'],['snack','Snacks'],['accesorio','Accesorios']] as const
-type Categoria=typeof categorias[number][0]
+export const categorias=[['seco_perro','Alimento seco perro'],['seco_gato','Alimento seco gato'],['humedo_perro','Alimento húmedo perro'],['humedo_gato','Alimento húmedo gato'],['arena','Arenas'],['snack','Snacks'],['accesorio','Accesorios'],['ropa','Ropa'],['casa','Casas y camas'],['collar','Collares y arneses'],['juguete','Juguetes'],['rascador','Rascadores'],['higiene','Higiene y champús'],['otro','Otros']] as const
+export type Categoria=typeof categorias[number][0]
 type Oferta={id:string;nombre:string;marca:string;categoria:Categoria;etapa:string|null;tamano:string|null;condicion:string|null;variante:string|null;presentacion:string;costo_centavos:number;activo:boolean}
 type Historial={id:string;oferta_id:string;anterior_centavos:number|null;nuevo_centavos:number;fecha:string;motivo:string|null}
-const inicial={nombre:'',marca:'',categoria:'seco_perro' as Categoria,etapa:'',tamano:'',condicion:'',variante:'',presentacion:'',costo:'',motivo:''}
+export const inicial={nombre:'',marca:'',categoria:'seco_perro' as Categoria,etapa:'',tamano:'',condicion:'',variante:'',presentacion:'',costo:'',motivo:''}
 const bs=(n:number)=>(n/100).toFixed(2)
-const opciones:Record<string,string[]>={arena:['Aglomerante','No aglomerante','Sílice','Vegetal','Perfumada','Sin perfume'],snack:['Galletas','Premios','Dentales','Palitos','Liofilizados'],accesorio:['Collar','Pala','Arenero','Casita','Juguete','Arnés','Correa','Comedero','Bebedero','Cama','Transportadora','Rascador']}
+export const opciones:Record<string,string[]>={arena:['Aglomerante','No aglomerante','Sílice','Vegetal','Perfumada','Sin perfume'],snack:['Galletas','Premios','Dentales','Palitos','Liofilizados'],ropa:['Polera','Abrigo','Suéter','Impermeable','Vestido'],casa:['Casa','Cama','Cueva'],collar:['Collar','Arnés','Correa'],juguete:['Pelota','Mordedor','Peluches','Interactivo'],rascador:['Poste','Torre','Cartón'],higiene:['Champú','Acondicionador','Cepillo','Toallitas','Perfume'],otro:[],accesorio:['Collar','Pala','Arenero','Casita','Juguete','Arnés','Correa','Comedero','Bebedero','Cama','Transportadora','Rascador']}
 // Consultas externas separadas del estado para cumplir las reglas de React.
 async function consultar(id:string){
  if(!supabase)throw new Error('Sin conexión')
