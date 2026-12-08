@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 2026-12-07 — Proveedores y abastecimiento
+- Validaciones y auditoría general (8e688ee), tipos, contactos, agenda por proveedor, marcas, ofertas por SKU e historial de costos (f8f51f7).
+- Interfaz integrada (4407449, 02f3556, 45b0bc9).
+- Pruebas SQL de alta sin NIT, reemplazo de contacto, días, marcas, variación de costos e aislamiento del vendedor aprobadas y revertidas.
+- Véase docs/M02_PROVEEDORES.md. Build/lint, aceptación visual, comparación global y enlace automático de costos con pedidos pendientes.
+
 ## 2026-12-07 — Consolidación documental
 - Actualización del estado del prototipo, arquitectura, reglas de negocio, seguridad, datos y pruebas pendientes.
 - No incluye cambios funcionales ni certificación de seguridad.
