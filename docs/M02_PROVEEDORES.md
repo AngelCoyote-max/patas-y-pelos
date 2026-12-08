@@ -49,3 +49,11 @@ No se ha ejecutado build/lint ni aceptación en navegador del incremento. Falta 
 - Migración m02_proveedor_archivo_ofertas_libres.sql (f05d69f); interfaz 028f9b8, 07fd464, c4cf3f9, ba26d72. Corrección de carga React e1ec807.
 - Prueba SQL revertida: alta de alimento y arnés, cambio de costo, dos eventos históricos, rechazo de etapa en arena, archivo y restauración, conservación de ofertas, bloqueo de alta libre con proveedor archivado y aislamiento del vendedor. Aprobada; asesor sin advertencias nuevas.
 - Pendientes: build/lint y navegador, vinculación posterior de oferta libre a SKU, comparador global, agenda global y verificación integral de operaciones antiguas sobre archivados.
+
+## 2026-12-08 — Alta conjunta de proveedor y catálogo comercial
+- Categorías adicionales: ropa, casas/camas, collares/arneses, juguetes, rascadores, higiene y otros; conserva categorías previas.
+- Formulario de alta con lista temporal editable de hasta 200 ofertas, marca opcional (normalizada a «Sin marca»), presentación y costo en centavos; evita enviar un producto pendiente de agregar.
+- RPC m02_registrar_proveedor_con_ofertas, SECURITY INVOKER, search_path vacío, permisos authenticated y comprobación de administrador activo. Proveedor y ofertas se insertan en una sola transacción con auditoría existente. No modifica existencias.
+- Migración 413b765; frontend fa1e4cb, 358290e, 98dc83b, bb52c08.
+- Prueba SQL revertida: cuatro ofertas (alimento, champú, ropa, rascador), cuatro eventos de precio, rollback completo cuando una segunda oferta tiene costo cero, vendedor bloqueado. Asesor de seguridad sin advertencias nuevas.
+- Pendiente: build/lint y aceptación visual; borrador en memoria no persistente, vinculación posterior de ofertas libres a SKU/pedidos y comparador general.
