@@ -1,0 +1,44 @@
+# M02 — Gestión de proveedores y abastecimiento
+
+## Objetivo y requisitos
+Centralizar proveedores fabricantes, distribuidores e independientes, sin confundir empresa, marca y preventista. Una empresa puede distribuir varias marcas; varios proveedores pueden ofrecer el mismo SKU. El cambio de ruta o preventista no crea un proveedor nuevo.
+
+## Reglas de negocio
+- Nombre y tipo obligatorios; NIT, teléfono, correo, dirección y observaciones opcionales. Los formatos se validan cuando se proporcionan; no se verifica identidad fiscal ni titularidad.
+- Contactos comerciales independientes con baja lógica y zona; se conserva su identidad al reemplazarlos.
+- Visitas por proveedor: días ISO 1–7, frecuencia, horario aproximado y modalidad. Sin día fijo o bajo solicitud permitido.
+- Marcas asociadas mediante nombre; ofertas vinculadas a SKU existente en catálogo de preparación. No se aumenta inventario al registrar una oferta.
+- Costo por envase en centavos de Bs, positivo, máximo Bs 1.000.000. El precio vigente puede subir o bajar; el trigger conserva valor anterior, nuevo, fecha, motivo y responsable. No modifica precio público ni pedidos anteriores.
+- Acceso exclusivo de administrador activo, sin eliminación física por cliente. RLS y permisos por columna; historial de costos de solo lectura.
+
+## Modelo de datos
+| Tabla | Clave / relación | Propósito |
+|---|---|---|
+| m02_proveedores | id UUID | Directorio, tipo y datos comerciales |
+| m02_proveedor_contactos | id, proveedor_id FK | Contactos históricos, zona y estado |
+| m02_proveedor_visitas | proveedor_id PK/FK | Agenda habitual por proveedor |
+| m02_proveedor_marcas | proveedor_id + marca | Marcas declaradas |
+| m02_proveedor_ofertas | proveedor_id + sku | Costo vigente y estado |
+| m02_proveedor_precios_historial | id; FK oferta | Auditoría inmutable para clientes |
+| m02_proveedor_historial | id; FK proveedor | Cambios de datos generales |
+
+## Implementación y trazabilidad
+- Migraciones: m02_gestion_proveedores.sql, m02_proveedores_validacion_auditoria.sql (8e688ee), m02_proveedor_abastecimiento.sql (f8f51f7).
+- React: SupplierManagement.tsx y SupplierSupply.tsx; servicio suppliers.ts. Commits 4407449, 02f3556, 45b0bc9.
+- Se usan consultas Supabase con clave publicable, no secretos privilegiados. Función privada de auditoría con search_path vacío y comprobación del administrador.
+
+## Pruebas SQL del 7 de diciembre de 2026 (hora Bolivia)
+Transacción con identidades de ensayo simuladas y rollback: alta sin NIT, reemplazo de contacto conservando dos registros (uno activo), cambio de días, asociación de Podium y Mican, costos Bs 320 → 335 → 305, tres eventos históricos y verificación del par anterior/nuevo, rechazo de cero, aislamiento de lectura del vendedor. Aprobadas. Pruebas previas: duplicidad de nombre, formato de NIT/teléfono/correo, desactivación y reactivación, bloqueo de alta del vendedor.
+Asesor de seguridad: sin advertencias nuevas del módulo; persisten tres funciones heredadas con search_path mutable, protección de contraseñas filtradas deshabilitada y 15 tablas heredadas aisladas sin políticas.
+
+## Manual de uso
+1. Iniciar sesión como administrador y abrir Proveedores.
+2. Registrar nombre y tipo; completar los datos disponibles y guardar.
+3. Abrir Abastecimiento en el proveedor registrado.
+4. Agregar contactos; desactivar al anterior cuando cambie de ruta.
+5. Configurar frecuencia, días, horario y modalidad; guardar visitas.
+6. Agregar marcas y seleccionar el SKU/presentación; introducir costo por envase.
+7. Usar Modificar costo y guardar el nuevo precio; consultar historial.
+
+## Pendientes y límites
+No se ha ejecutado build/lint ni aceptación en navegador del incremento. Falta comparar ofertas entre proveedores en una vista común, agenda semanal global, alertas de variación y reposición, edición de datos de contactos desde la interfaz, consulta visual de auditoría general, alta de ofertas sin SKU previo, integración automática de costo de referencia en pedidos, control de concurrencia de ediciones y revisión de normalización de marcas. La agenda no calcula fechas quincenales/mensuales exactas. No se certifica seguridad integral ni disponibilidad para producción.
