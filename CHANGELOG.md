@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-12-09 — Registro simplificado de proveedores
+- Formulario principal reducido a nombre, celular y días de visita. El tipo de nuevos proveedores utiliza distribuidor por defecto; los datos históricos no visibles se conservan.
+- Ocho categorías con campos condicionales: seco perro/gato (saco, edad/raza/condición, sabor, kg y costo), húmedo perro/gato (caja, sachets, sabor, gramos por sachet y costo), arenas (piedra grande/pequeña, saco/paquete, aroma, kg por bolsa, cantidad cuando corresponde), snacks, accesorios e higiene por unidad. Listas ampliables mediante Otro cuando corresponde.
+- Presentación y sabor se almacenan en campos textuales existentes; no se crea stock. Marca técnica Sin marca al no solicitar marca separada. Celular opcional y días vacíos admitidos como visita variable. Días seleccionados implican frecuencia semanal.
+- RPC m02_guardar_proveedor_simple guarda proveedor, ofertas iniciales y visitas en una transacción; edición conserva datos anteriores no visibles. Migración 7210c07; formulario 0bef91b, servicio 1d4f00a, integración 481fe6b.
+- Prueba SQL revertida: alta con tres ofertas y lunes/jueves, edición de celular y días, conservación de ofertas, rechazo de día 8 y bloqueo de vendedor. Aprobada. Asesor sin nuevas advertencias.
+- Pendiente: compilación/lint y prueba visual; unificar formulario dinámico con alta posterior desde Abastecimiento y validación estructurada de presentaciones en servidor. El formulario anterior sigue disponible allí. Comparador y vínculo con pedidos pendientes.
+
 ## 2026-12-08 — Alta conjunta de proveedor y catálogo comercial
 - Categorías adicionales: ropa, casas/camas, collares/arneses, juguetes, rascadores, higiene y otros; conserva categorías previas.
 - Formulario de alta con lista temporal editable de hasta 200 ofertas, marca opcional (normalizada a «Sin marca»), presentación y costo en centavos; evita enviar un producto pendiente de agregar.
