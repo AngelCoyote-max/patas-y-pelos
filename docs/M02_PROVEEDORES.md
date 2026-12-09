@@ -57,3 +57,11 @@ No se ha ejecutado build/lint ni aceptación en navegador del incremento. Falta 
 - Migración 413b765; frontend fa1e4cb, 358290e, 98dc83b, bb52c08.
 - Prueba SQL revertida: cuatro ofertas (alimento, champú, ropa, rascador), cuatro eventos de precio, rollback completo cuando una segunda oferta tiene costo cero, vendedor bloqueado. Asesor de seguridad sin advertencias nuevas.
 - Pendiente: build/lint y aceptación visual; borrador en memoria no persistente, vinculación posterior de ofertas libres a SKU/pedidos y comparador general.
+
+## 2026-12-09 — Registro simplificado de proveedores
+- Formulario principal reducido a nombre, celular y días de visita. El tipo de nuevos proveedores utiliza distribuidor por defecto; los datos históricos no visibles se conservan.
+- Ocho categorías con campos condicionales: seco perro/gato (saco, edad/raza/condición, sabor, kg y costo), húmedo perro/gato (caja, sachets, sabor, gramos por sachet y costo), arenas (piedra grande/pequeña, saco/paquete, aroma, kg por bolsa, cantidad cuando corresponde), snacks, accesorios e higiene por unidad. Listas ampliables mediante Otro cuando corresponde.
+- Presentación y sabor se almacenan en campos textuales existentes; no se crea stock. Marca técnica Sin marca al no solicitar marca separada. Celular opcional y días vacíos admitidos como visita variable. Días seleccionados implican frecuencia semanal.
+- RPC m02_guardar_proveedor_simple guarda proveedor, ofertas iniciales y visitas en una transacción; edición conserva datos anteriores no visibles. Migración 7210c07; formulario 0bef91b, servicio 1d4f00a, integración 481fe6b.
+- Prueba SQL revertida: alta con tres ofertas y lunes/jueves, edición de celular y días, conservación de ofertas, rechazo de día 8 y bloqueo de vendedor. Aprobada. Asesor sin nuevas advertencias.
+- Pendiente: compilación/lint y prueba visual; unificar formulario dinámico con alta posterior desde Abastecimiento y validación estructurada de presentaciones en servidor. El formulario anterior sigue disponible allí. Comparador y vínculo con pedidos pendientes.
