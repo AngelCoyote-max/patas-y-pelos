@@ -46,3 +46,17 @@ export async function registrarProveedorConOfertas(datos:DatosProveedor,ofertas:
  if(error)throw error
  return data as Proveedor
 }
+
+// Consultar días y guardar datos básicos junto con las ofertas iniciales.
+export async function consultarDiasProveedores():Promise<Record<string,number[]>>{
+ if(!supabase)throw new Error('Sin conexión.')
+ const {data,error}=await supabase.from('m02_proveedor_visitas').select('proveedor_id,dias')
+ if(error)throw error
+ return Object.fromEntries((data??[]).map(v=>[v.proveedor_id,v.dias]))
+}
+export async function guardarProveedorSimple(id:string|undefined,nombre:string,cel:string,dias:number[],ofertas:OfertaInicial[]):Promise<Proveedor>{
+ if(!supabase)throw new Error('Sin conexión.')
+ const {data,error}=await supabase.rpc('m02_guardar_proveedor_simple',{p_id:id??null,p_nombre:nombre,p_cel:cel||null,p_dias:dias,p_ofertas:ofertas})
+ if(error)throw error
+ return data as Proveedor
+}
