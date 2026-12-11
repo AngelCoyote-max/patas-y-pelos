@@ -65,3 +65,10 @@ No se ha ejecutado build/lint ni aceptación en navegador del incremento. Falta 
 - RPC m02_guardar_proveedor_simple guarda proveedor, ofertas iniciales y visitas en una transacción; edición conserva datos anteriores no visibles. Migración 7210c07; formulario 0bef91b, servicio 1d4f00a, integración 481fe6b.
 - Prueba SQL revertida: alta con tres ofertas y lunes/jueves, edición de celular y días, conservación de ofertas, rechazo de día 8 y bloqueo de vendedor. Aprobada. Asesor sin nuevas advertencias.
 - Pendiente: compilación/lint y prueba visual; unificar formulario dinámico con alta posterior desde Abastecimiento y validación estructurada de presentaciones en servidor. El formulario anterior sigue disponible allí. Comparador y vínculo con pedidos pendientes.
+
+## 2026-12-11 — Ficha de proveedor y validaciones visibles
+- Mensajes de validación al agregar ofertas y registrar proveedor; coma o punto decimal admitidos (329844d, d61c6d0). Usuario confirmó registro correcto.
+- Ficha de consulta por defecto con productos registrados, características, presentación y costo; pestañas separadas para modificar costos y agregar productos. Se oculta formulario principal al abrir ficha; se confirma descarte de alta pendiente.
+- Reutilización del formulario de ocho categorías para nuevas ofertas; inserción conjunta sin modificar stock, historial existente, actualización de costos condicionada al valor previo para evitar sobrescrituras concurrentes. Se conservan ofertas libres y vinculadas a SKU.
+- Commits 774aa38 y 7a692ec. Sin migraciones ni borrado de datos. Las secciones antiguas de contactos, marcas y agenda detallada dejan de mostrarse en ficha; datos básicos y días se editan desde directorio. La asociación manual de nuevos SKU existentes ya no se muestra; pendiente integración de ofertas con compras.
+- Pendiente: build/lint y prueba visual de pestañas, persistencia de nuevas ofertas y actualización de costos. El borrador de nuevas ofertas se conserva al cambiar pestaña dentro de la ficha, no al cerrar ficha o recargar.
