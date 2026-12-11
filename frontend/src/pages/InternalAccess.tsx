@@ -20,6 +20,7 @@ export function InternalAccess() {
     if (!supabase) return
     let activo = true
     let revision = 0
+    let usuarioActual: string | undefined
     let temporizador: ReturnType<typeof setTimeout> | undefined
     const cliente = supabase
     async function validar(actual: number) {
@@ -37,9 +38,15 @@ export function InternalAccess() {
       if (!activo) return
       clearTimeout(temporizador)
       const actual = ++revision
-      if (!sesion) { setPerfil(null); setCargando(false) }
+      if (!sesion) { usuarioActual = undefined; setPerfil(null); setCargando(false) }
       else {
-        setCargando(true)
+        // Renovar el token del mismo usuario no debe desmontar su formulario.
+        if (usuarioActual !== sesion.user.id) {
+          usuarioActual = sesion.user.id
+          setPerfil(null)
+          setCargando(true)
+        }
+        // Se vuelve a validar el perfil incluso al regresar a la pestaña.
         temporizador = setTimeout(() => { if (activo && actual === revision) void validar(actual) }, 0)
       }
     })
