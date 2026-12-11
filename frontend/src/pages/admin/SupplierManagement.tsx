@@ -75,13 +75,15 @@ export function SupplierManagement() {
   return <div style={{display:'grid',gap:'1rem'}}>
     <form className="role-card" onSubmit={guardar}>
       <h2>{id?'Editar proveedor':'Nuevo proveedor'}</h2>
+      {cargando&&<p role="status">Cargando proveedores…</p>}
       <p>Directorio interno. Los datos de ensayo no deben incluir información privada real.</p>
       <fieldset disabled={ocupado||cargando} style={{display:'grid',gap:'.8rem',border:0,padding:0,margin:0}}>
         <label>Nombre del proveedor<input required maxLength={150} value={form.nombre} onChange={e=>setForm(a=>({...a,nombre:e.target.value}))}/></label>
         <label>Celular<input type="tel" maxLength={40} value={form.telefono} onChange={e=>setForm(a=>({...a,telefono:e.target.value}))}/></label>
         <fieldset><legend>Días de visita</legend>{semana.map((d,i)=><label key={d}><input type="checkbox" checked={dias.includes(i+1)} onChange={e=>setDias(a=>e.target.checked?[...a,i+1].sort((x,y)=>x-y):a.filter(x=>x!==i+1))}/>{d}</label>)}</fieldset>
         {!id&&<SupplierOfferDraft key={version} ofertas={ofertas} onChange={setOfertas} onPending={setOfertaPendiente}/>}
-        <button type="submit" disabled={!id&&ofertaPendiente}>{ocupado?'Guardando…':id?'Guardar cambios':'Registrar proveedor y productos'}</button>
+        {!id&&ofertaPendiente&&<p role="status">Hay un producto sin agregar. Presiona Agregar a la lista o Limpiar producto antes de registrar.</p>}
+        <button type="submit" >{ocupado?'Guardando…':id?'Guardar cambios':'Registrar proveedor y productos'}</button>
         {id&&<button type="button" onClick={limpiar}>Cancelar edición</button>}
       </fieldset>
       {error&&<p role="alert">{error}</p>}
