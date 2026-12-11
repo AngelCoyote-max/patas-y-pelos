@@ -1,3 +1,4 @@
+import { leerVista, guardarVista } from './lib/navigationState'
 import { useState } from 'react'
 import { Brand } from './components/Brand'
 import { Home } from './pages/Home'
@@ -17,9 +18,10 @@ const navigation: { id: Page; label: string }[] = [
 
 function App() {
   // Navegación pública; el área interna valida la sesión y el perfil.
-  const [page, setPage] = useState<Page>('inicio')
+  const [page, setPage] = useState<Page>(()=>leerVista('pp:vista',navigation.map(n=>n.id),'inicio') as Page)
   function navigate(destination: Page) {
     setPage(destination)
+    guardarVista('pp:vista',destination)
     window.scrollTo(0, 0)
   }
 
