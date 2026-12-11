@@ -8,11 +8,11 @@ const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u0
 
 const categories: Category[] = ['Alimentos secos','Alimentos húmedos','Arenas','Accesorios','Snacks','Higiene']
 
-export function Catalog({ products }: { products: readonly Product[] }) {
+export function Catalog({ products, initialFilters = {} }: { products: readonly Product[]; initialFilters?: {species?:Species;category?:Category;query?:string} }) {
   // Iniciando los controles de búsqueda y filtros del catálogo.
-  const [query, setQuery] = useState('')
-  const [species, setSpecies] = useState<Species | 'Todos'>('Todos')
-  const [category, setCategory] = useState<Category | 'Todas'>('Todas')
+  const [query, setQuery] = useState(initialFilters.query??'')
+  const [species, setSpecies] = useState<Species | 'Todos'>(initialFilters.species??'Todos')
+  const [category, setCategory] = useState<Category | 'Todas'>(initialFilters.category??'Todas')
   const [brand, setBrand] = useState('Todas')
   const brands = [...new Set(products.map(product => product.brand))].sort((a,b)=>a.localeCompare(b,'es'))
   const [onlyAvailable, setOnlyAvailable] = useState(false)
