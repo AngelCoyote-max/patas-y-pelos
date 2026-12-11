@@ -17,6 +17,8 @@ export function EmployeeManagement(){
  const [email,setEmail]=useState('')
  const [password,setPassword]=useState('')
  const [edicion,setEdicion]=useState<string>()
+ const [restablecer,setRestablecer]=useState<Empleado>()
+ const [confirmacion,setConfirmacion]=useState('')
  const [ocupado,setOcupado]=useState(true)
  const [error,setError]=useState('')
  const [aviso,setAviso]=useState('')
@@ -25,7 +27,7 @@ export function EmployeeManagement(){
   void solicitar({accion:'listar'}).then(r=>{if(vigente)setLista(r.empleados??[])}).catch(()=>{if(vigente)setError('No se pudo cargar el directorio de empleados.')}).finally(()=>{if(vigente)setOcupado(false)})
   return ()=>{vigente=false}
  },[])
- function limpiar(){setNombre('');setEmail('');setPassword('');setEdicion(undefined)}
+ function limpiar(){setNombre('');setEmail('');setPassword('');setEdicion(undefined);setRestablecer(undefined);setConfirmacion('')}
  async function operar(datos:Record<string,unknown>,mensaje:string){
   if(ocupado)return
   setOcupado(true);setError('');setAviso('')
@@ -34,10 +36,16 @@ export function EmployeeManagement(){
    limpiar();setAviso(mensaje)
    const r=await solicitar({accion:'listar'});setLista(r.empleados??[])
   }catch{setError('No se pudo confirmar la operación o actualizar el directorio. Revisa los datos antes de reintentar.')}
-  finally{setPassword('');setOcupado(false)}
+  finally{setPassword('');setConfirmacion('');setOcupado(false)}
  }
  function guardar(e:FormEvent<HTMLFormElement>){
   e.preventDefault()
+  if(restablecer){
+   if(password!==confirmacion){setError('Las contraseñas no coinciden.');return}
+   if(password.length<12||new TextEncoder().encode(password).length>72||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||! /[^A-Za-z0-9]/.test(password)){setError('Usa al menos 12 caracteres, máximo 72 bytes, mayúscula, minúscula, número y símbolo.');return}
+   if(window.confirm('¿Restablecer la contraseña de '+restablecer.nombre+'? La contraseña anterior dejará de servir para nuevos ingresos.'))void operar({accion:'restablecer',id:restablecer.id,password},'Contraseña restablecida. El vendedor puede iniciar sesión con la nueva clave.')
+   return
+  }
   if(!nombre.trim()){setError('Escribe el nombre completo.');return}
   if(!edicion&&(password.length<12||password.length>72||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||! /[^A-Za-z0-9]/.test(password))){setError('La contraseña requiere 12 a 72 caracteres, mayúscula, minúscula, número y símbolo.');return}
   void operar(edicion?{accion:'editar',id:edicion,nombre}:{accion:'crear',nombre,email,password},edicion?'Nombre actualizado.':'Cuenta de vendedor creada.')
@@ -47,19 +55,22 @@ export function EmployeeManagement(){
  <p>Cuentas individuales para identificar al responsable de cada operación.</p>
  {error&&<p role="alert">{error}</p>}{aviso&&<p role="status">{aviso}</p>}
  <form onSubmit={guardar}><fieldset disabled={ocupado} style={{display:'grid',gap:'.7rem'}}>
- <legend>{edicion?'Editar vendedor':'Registrar vendedor'}</legend>
+ <legend>{restablecer?'Restablecer contraseña':edicion?'Editar vendedor':'Registrar vendedor'}</legend>
+ {restablecer?<><p>Vendedor: {restablecer.nombre} · {restablecer.email}</p><label>Nueva contraseña<input type="password" required minLength={12} maxLength={72} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)}/></label><label>Confirmar nueva contraseña<input type="password" required autoComplete="new-password" maxLength={72} value={confirmacion} onChange={e=>setConfirmacion(e.target.value)}/></label><p>Usa al menos 12 caracteres, mayúscula, minúscula, número y símbolo. Comunica la clave de forma privada.</p><button type="submit">Guardar nueva contraseña</button><button type="button" onClick={limpiar}>Cancelar</button></>:<>
  <label>Nombre completo<input required maxLength={150} value={nombre} onChange={e=>setNombre(e.target.value)}/></label>
  {!edicion&&<><label>Correo electrónico<input type="email" required maxLength={150} autoComplete="off" value={email} onChange={e=>setEmail(e.target.value)}/></label>
  <label>Contraseña inicial<input type="password" required minLength={12} maxLength={72} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)}/></label>
  <p>Usa una contraseña exclusiva con mayúscula, minúscula, número y símbolo. Entrégala de forma privada al vendedor.</p></>}
  <button type="submit">{edicion?'Guardar nombre':'Crear cuenta de vendedor'}</button>
  {edicion&&<button type="button" onClick={limpiar}>Cancelar edición</button>}
+ </>}
  </fieldset></form>
  <h3>Empleados registrados</h3>
  {ocupado&&<p role="status">Procesando…</p>}
  {lista.map(p=><article key={p.id} style={{borderBottom:'1px solid #ccc',padding:'.7rem 0'}}>
  <strong>{p.nombre}</strong><p>{p.email} · {p.rol==='admin'?'Administración':p.rol==='vendedor'?'Vendedor':p.rol} · {p.vinculado?(p.activo?'Activo':'Inactivo'):'Sin cuenta vinculada'}</p>
- {p.rol==='vendedor'&&p.vinculado&&<><button type="button" disabled={ocupado} onClick={()=>{setEdicion(p.id);setNombre(p.nombre);setEmail('');setPassword('')}}>Editar nombre</button>{' '}
+ {p.rol==='vendedor'&&p.vinculado&&<><button type="button" disabled={ocupado} onClick={()=>{limpiar();setEdicion(p.id);setNombre(p.nombre);setError('');setAviso('')}}>Editar nombre</button>{' '}
+ {p.activo&&<button type="button" disabled={ocupado} onClick={()=>{limpiar();setRestablecer(p);setError('');setAviso('')}}>Restablecer contraseña</button>}{' '}
  <button type="button" disabled={ocupado} onClick={()=>{if(window.confirm(p.activo?'¿Desactivar vendedor? Se conservará su historial.':'¿Reactivar vendedor?'))void operar({accion:'estado',id:p.id,activo:!p.activo},'Estado actualizado.')}}>{p.activo?'Desactivar':'Reactivar'}</button></>}
  </article>)}
  </section>
