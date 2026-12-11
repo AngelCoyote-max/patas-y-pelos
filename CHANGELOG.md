@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2026-12-11 — Continuidad de sesión y navegación
+- Se identificó que cada evento Auth con sesión activaba cargando y desmontaba el panel, perdiendo formularios. Se mantiene el panel durante la revalidación del mismo usuario; cambio de usuario, ausencia de sesión o fallo de perfil retiran el acceso (df56c9c).
+- Se conserva únicamente la pantalla pública y el módulo administrativo por perfil en sessionStorage, con lista de valores permitidos y fallback (e5845f4, a8eb2bd, 68e27de).
+- No se guardan borradores de formularios en almacenamiento local. Una recarga real recupera la pantalla, pero puede perder datos no guardados. Prueba de navegador, compilación y lint pendientes; no se confirma todavía la causa exacta de la vuelta a la portada reportada.
+
 ## 2026-12-09 — Registro simplificado de proveedores
 - Formulario principal reducido a nombre, celular y días de visita. El tipo de nuevos proveedores utiliza distribuidor por defecto; los datos históricos no visibles se conservan.
 - Ocho categorías con campos condicionales: seco perro/gato (saco, edad/raza/condición, sabor, kg y costo), húmedo perro/gato (caja, sachets, sabor, gramos por sachet y costo), arenas (piedra grande/pequeña, saco/paquete, aroma, kg por bolsa, cantidad cuando corresponde), snacks, accesorios e higiene por unidad. Listas ampliables mediante Otro cuando corresponde.
