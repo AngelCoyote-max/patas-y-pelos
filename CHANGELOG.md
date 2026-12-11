@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2026-12-11 — Gestión de empleados y restablecimiento de contraseña
+- Directorio integrado con perfiles existentes y alta de vendedores mediante Edge Function gestion-empleados. Usuario confirmó el alta de un segundo vendedor; SQL confirmó perfil activo, vínculo Auth y correo confirmado. Inicio de sesión aún no confirmado.
+- Restablecimiento administrativo mediante auth.admin.updateUserById: verificación de token y perfil admin activo en servidor, destino restringido a vendedor activo vinculado, política de contraseña y doble entrada en interfaz. No se cambia el identificador del usuario ni su historial; no se devuelven claves ni hashes. Edge Function v2 desplegada (ab6c63e), interfaz b43296a.
+- Pendiente: prueba real de restablecimiento e inicio de sesión, rechazo de solicitudes de vendedores, build/lint, auditoría persistente de cambios de credenciales, revocación estricta de sesiones existentes, cambio obligatorio de contraseña inicial y recuperación autónoma. No se ha cambiado ninguna contraseña durante la implementación.
+
 ## 2026-12-11 — Aceptación del usuario
 El usuario informó haber realizado pruebas y aprobó mantener el módulo de proveedores tal como está, incluyendo desactivación temporal y eliminación lógica recuperable con conservación del historial. Se registra la aceptación funcional comunicada por el usuario, sin atribuir resultados individuales de build, lint o pruebas no reportados. No se modifica código. La integración completa con compras, comparador general y agenda global sigue pendiente.
 
