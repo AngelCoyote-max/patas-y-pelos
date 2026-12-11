@@ -1,4 +1,5 @@
 import { leerVista, guardarVista } from '../../lib/navigationState'
+import { EmployeeManagement } from './EmployeeManagement'
 import { useState } from 'react'
 import type { Perfil } from '../../services/auth'
 import { CashRegister, SalesHistory } from '../CashRegister'
@@ -49,6 +50,7 @@ export function AdminDashboard({ perfil }: { perfil: Perfil }) {
         modulo === 'fraccionamiento' ? <Fractionation /> :
         modulo === 'caja' ? <CashRegister /> :
         modulo === 'historial' ? <SalesHistory /> :
+        modulo === 'empleados' ? <EmployeeManagement /> :
         modulo === 'reportes' ? <Reports /> :
         <div className="role-card"><h2>{modulos.find(m => m.id === modulo)?.titulo}</h2><p>Módulo pendiente de implementación. Todavía no permite operaciones sobre la base de datos.</p></div>}
     </div>
