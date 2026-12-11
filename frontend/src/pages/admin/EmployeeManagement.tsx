@@ -3,7 +3,8 @@ import type { FormEvent } from 'react'
 import { supabase } from '../../lib/supabase'
 
 type Empleado={id:string;nombre:string;email:string;rol:string;activo:boolean;vinculado:boolean;fecha:string}
-type Respuesta={empleados?:Empleado[];error?:string}
+type Evento={id:string;actor_id:string;empleado_id:string;accion:string;fecha:string}
+type Respuesta={empleados?:Empleado[];auditoria?:Evento[];auditoriaRegistrada?:boolean;error?:string}
 // La función remota valida la identidad y el rol en cada solicitud.
 async function solicitar(datos:Record<string,unknown>):Promise<Respuesta>{
  if(!supabase)throw new Error('Sin conexión')
@@ -13,6 +14,8 @@ async function solicitar(datos:Record<string,unknown>):Promise<Respuesta>{
 }
 export function EmployeeManagement(){
  const [lista,setLista]=useState<Empleado[]>([])
+ const [historial,setHistorial]=useState<Evento[]>([])
+ const [verHistorial,setVerHistorial]=useState(false)
  const [nombre,setNombre]=useState('')
  const [email,setEmail]=useState('')
  const [password,setPassword]=useState('')
@@ -32,12 +35,23 @@ export function EmployeeManagement(){
   if(ocupado)return
   setOcupado(true);setError('');setAviso('')
   try{
-   await solicitar(datos)
-   limpiar();setAviso(mensaje)
+   const resultado=await solicitar(datos)
+   limpiar();setAviso(resultado.auditoriaRegistrada===false?mensaje+' Advertencia: no se pudo registrar la auditoría.':mensaje)
+   setVerHistorial(false)
    const r=await solicitar({accion:'listar'});setLista(r.empleados??[])
   }catch{setError('No se pudo confirmar la operación o actualizar el directorio. Revisa los datos antes de reintentar.')}
   finally{setPassword('');setConfirmacion('');setOcupado(false)}
  }
+ // Consultar la bitácora únicamente cuando administración la solicita.
+ async function abrirHistorial(){
+  if(ocupado)return
+  if(verHistorial){setVerHistorial(false);return}
+  setOcupado(true);setError('')
+  try{const r=await solicitar({accion:'auditoria'});setHistorial(r.auditoria??[]);setVerHistorial(true)}
+  catch{setError('No se pudo consultar el historial de empleados.')}
+  finally{setOcupado(false)}
+ }
+ const etiqueta=(id:string)=>lista.find(p=>p.id===id)?.nombre??id
  function guardar(e:FormEvent<HTMLFormElement>){
   e.preventDefault()
   if(restablecer){
@@ -73,5 +87,9 @@ export function EmployeeManagement(){
  {p.activo&&<button type="button" disabled={ocupado} onClick={()=>{limpiar();setRestablecer(p);setError('');setAviso('')}}>Restablecer contraseña</button>}{' '}
  <button type="button" disabled={ocupado} onClick={()=>{if(window.confirm(p.activo?'¿Desactivar vendedor? Se conservará su historial.':'¿Reactivar vendedor?'))void operar({accion:'estado',id:p.id,activo:!p.activo},'Estado actualizado.')}}>{p.activo?'Desactivar':'Reactivar'}</button></>}
  </article>)}
+ <button type="button" disabled={ocupado} aria-expanded={verHistorial} onClick={()=>void abrirHistorial()}>{verHistorial?'Ocultar historial':'Ver historial de operaciones'}</button>
+ {verHistorial&&<div><h3>Últimas 100 operaciones administrativas</h3>
+ {!historial.length&&<p>No hay operaciones registradas desde la habilitación de la bitácora.</p>}
+ {historial.map(h=><article key={h.id}><strong>{({crear:'Alta de vendedor',editar:'Edición de nombre',activar:'Reactivación',desactivar:'Desactivación',restablecer:'Restablecimiento de contraseña'} as Record<string,string>)[h.accion]??h.accion}</strong><p>{new Date(h.fecha).toLocaleString('es-BO',{timeZone:'America/La_Paz'})} · Responsable: {etiqueta(h.actor_id)} · Empleado: {etiqueta(h.empleado_id)}</p></article>)}</div>}
  </section>
 }
