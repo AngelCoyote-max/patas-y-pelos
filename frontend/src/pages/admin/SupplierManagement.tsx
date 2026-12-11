@@ -37,7 +37,7 @@ export function SupplierManagement() {
   function limpiar() { setOfertas([]);setOfertaPendiente(false);setVersion(v=>v+1); setId(undefined);setDias([]);setForm(vacio);setError('');setAviso('') }
   function editar(p:Proveedor) {
     if((ofertas.length||ofertaPendiente)&&!window.confirm('¿Descartar el catálogo sin guardar?'))return
-    limpiar();setId(p.id);setDias(agenda[p.id]??[])
+    limpiar();setDetalle(undefined);setId(p.id);setDias(agenda[p.id]??[])
     setForm({nombre:p.nombre,telefono:p.telefono??''})
     setError('');setAviso('')
   }
@@ -71,9 +71,14 @@ export function SupplierManagement() {
     catch{setError('No se pudo cambiar el archivo del proveedor.')}
     finally{setOcupado(false)}
   }
+  function abrirFicha(p:Proveedor){
+    if(detalle===p.id){setDetalle(undefined);return}
+    if((ofertas.length||ofertaPendiente||form.nombre.trim()||form.telefono.trim()||dias.length)&&!window.confirm('¿Descartar el registro sin guardar para abrir la ficha?'))return
+    limpiar();setDetalle(p.id)
+  }
   const visibles=lista.filter(p=>p.archivado===verArchivados).filter(p=>[p.nombre,p.telefono].join(' ').toLowerCase().includes(busqueda.trim().toLowerCase()))
   return <div style={{display:'grid',gap:'1rem'}}>
-    <form className="role-card" onSubmit={guardar}>
+    {!detalle&&<form className="role-card" onSubmit={guardar}>
       <h2>{id?'Editar proveedor':'Nuevo proveedor'}</h2>
       {cargando&&<p role="status">Cargando proveedores…</p>}
       <p>Directorio interno. Los datos de ensayo no deben incluir información privada real.</p>
@@ -88,14 +93,14 @@ export function SupplierManagement() {
       </fieldset>
       {error&&<p role="alert">{error}</p>}
       {aviso&&<p role="status">{aviso}</p>}
-    </form>
+    </form>}
     <div className="role-card">
       <h2>Proveedores registrados</h2>
       <label><input type="checkbox" checked={verArchivados} onChange={e=>{setVerArchivados(e.target.checked);setDetalle(undefined)}}/> Ver eliminados</label>
       <label>Buscar<input value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Nombre o celular"/></label>
       {cargando?<p role="status">Cargando…</p>:!visibles.length?<p>No hay proveedores que coincidan.</p>:visibles.map(p=><article key={p.id} style={{borderBottom:'1px solid #ccc',padding:'.8rem 0'}}>
         <strong>{p.nombre}</strong><p>{p.activo?'Activo':'Inactivo'} · Celular: {p.telefono??'Sin registrar'} · Visitas: {(agenda[p.id]??[]).map(d=>semana[d-1]).join(', ')||'Sin día fijo'}</p>
-        {!p.archivado&&<><button disabled={ocupado} onClick={()=>setDetalle(detalle===p.id?undefined:p.id)}>Abastecimiento</button>{' '}
+        {!p.archivado&&<><button disabled={ocupado} onClick={()=>abrirFicha(p)}>{detalle===p.id?'Cerrar ficha':'Ver ficha'}</button>{' '}
         <button disabled={ocupado} onClick={()=>editar(p)}>Editar</button>{' '}
         <button disabled={ocupado} onClick={()=>void cambiar(p)}>{p.activo?'Desactivar':'Reactivar'}</button></>}{' '}
         <button disabled={ocupado} onClick={()=>void archivar(p)}>{p.archivado?'Restaurar':'Eliminar'}</button>
