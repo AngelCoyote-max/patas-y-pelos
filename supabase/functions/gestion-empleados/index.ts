@@ -46,6 +46,17 @@ Deno.serve(async req=>{
    }
    return respuesta(201,{id:perfil.data.id})
   }
+  // Restablecimiento exclusivo para vendedores activos y vinculados.
+  if(b.accion==='restablecer'){
+   if(typeof b.id!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(b.id))return respuesta(400,{error:'Empleado inválido'})
+   const password=typeof b.password==='string'?b.password:''
+   if(password.length<12||new TextEncoder().encode(password).length>72||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||! /[^A-Za-z0-9]/.test(password))return respuesta(400,{error:'Contraseña inválida'})
+   const {data:destino,error:consulta}=await db.from('usuarios_administrativos').select('auth_user_id').eq('id',b.id).eq('rol','vendedor').eq('activo',true).not('auth_user_id','is',null).maybeSingle()
+   if(consulta||!destino?.auth_user_id)return respuesta(403,{error:'Vendedor activo no disponible'})
+   const {error}=await db.auth.admin.updateUserById(destino.auth_user_id,{password})
+   if(error)return respuesta(400,{error:'No se pudo restablecer la contraseña'})
+   return respuesta(200,{ok:true})
+  }
   if(b.accion==='editar'||b.accion==='estado'){
    if(typeof b.id!=='string'||! /^[0-9a-f-]{36}$/i.test(b.id))return respuesta(400,{error:'Empleado inválido'})
    if(b.accion==='editar'&&(!nombre||nombre.length>150))return respuesta(400,{error:'Nombre inválido'})
