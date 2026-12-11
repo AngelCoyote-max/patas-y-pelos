@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## 2026-12-11 — Aceptación del usuario
+El usuario informó haber realizado pruebas y aprobó mantener el módulo de proveedores tal como está, incluyendo desactivación temporal y eliminación lógica recuperable con conservación del historial. Se registra la aceptación funcional comunicada por el usuario, sin atribuir resultados individuales de build, lint o pruebas no reportados. No se modifica código. La integración completa con compras, comparador general y agenda global sigue pendiente.
+
 ## 2026-12-11 — Ficha de proveedor y validaciones visibles
 - Mensajes de validación al agregar ofertas y registrar proveedor; coma o punto decimal admitidos (329844d, d61c6d0). Usuario confirmó registro correcto.
 - Ficha de consulta por defecto con productos registrados, características, presentación y costo; pestañas separadas para modificar costos y agregar productos. Se oculta formulario principal al abrir ficha; se confirma descarte de alta pendiente.
