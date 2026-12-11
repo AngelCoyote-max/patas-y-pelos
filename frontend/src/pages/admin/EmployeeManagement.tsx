@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { supabase } from '../../lib/supabase'
+
+type Empleado={id:string;nombre:string;email:string;rol:string;activo:boolean;vinculado:boolean;fecha:string}
+type Respuesta={empleados?:Empleado[];error?:string}
+// La función remota valida la identidad y el rol en cada solicitud.
+async function solicitar(datos:Record<string,unknown>):Promise<Respuesta>{
+ if(!supabase)throw new Error('Sin conexión')
+ const {data,error}=await supabase.functions.invoke<Respuesta>('gestion-empleados',{body:datos})
+ if(error||!data||data.error)throw new Error('No se pudo completar la operación. Verifica los datos, permisos y conexión.')
+ return data
+}
+export function EmployeeManagement(){
+ const [lista,setLista]=useState<Empleado[]>([])
+ const [nombre,setNombre]=useState('')
+ const [email,setEmail]=useState('')
+ const [password,setPassword]=useState('')
+ const [edicion,setEdicion]=useState<string>()
+ const [ocupado,setOcupado]=useState(true)
+ const [error,setError]=useState('')
+ const [aviso,setAviso]=useState('')
+ useEffect(()=>{
+  let vigente=true
+  void solicitar({accion:'listar'}).then(r=>{if(vigente)setLista(r.empleados??[])}).catch(()=>{if(vigente)setError('No se pudo cargar el directorio de empleados.')}).finally(()=>{if(vigente)setOcupado(false)})
+  return ()=>{vigente=false}
+ },[])
+ function limpiar(){setNombre('');setEmail('');setPassword('');setEdicion(undefined)}
+ async function operar(datos:Record<string,unknown>,mensaje:string){
+  if(ocupado)return
+  setOcupado(true);setError('');setAviso('')
+  try{
+   await solicitar(datos)
+   limpiar();setAviso(mensaje)
+   const r=await solicitar({accion:'listar'});setLista(r.empleados??[])
+  }catch{setError('No se pudo confirmar la operación o actualizar el directorio. Revisa los datos antes de reintentar.')}
+  finally{setPassword('');setOcupado(false)}
+ }
+ function guardar(e:FormEvent<HTMLFormElement>){
+  e.preventDefault()
+  if(!nombre.trim()){setError('Escribe el nombre completo.');return}
+  if(!edicion&&(password.length<12||password.length>72||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||! /[^A-Za-z0-9]/.test(password))){setError('La contraseña requiere 12 a 72 caracteres, mayúscula, minúscula, número y símbolo.');return}
+  void operar(edicion?{accion:'editar',id:edicion,nombre}:{accion:'crear',nombre,email,password},edicion?'Nombre actualizado.':'Cuenta de vendedor creada.')
+ }
+ return <section className="role-card" style={{display:'grid',gap:'1rem'}}>
+ <h2>Gestión de empleados</h2>
+ <p>Cuentas individuales para identificar al responsable de cada operación.</p>
+ {error&&<p role="alert">{error}</p>}{aviso&&<p role="status">{aviso}</p>}
+ <form onSubmit={guardar}><fieldset disabled={ocupado} style={{display:'grid',gap:'.7rem'}}>
+ <legend>{edicion?'Editar vendedor':'Registrar vendedor'}</legend>
+ <label>Nombre completo<input required maxLength={150} value={nombre} onChange={e=>setNombre(e.target.value)}/></label>
+ {!edicion&&<><label>Correo electrónico<input type="email" required maxLength={150} autoComplete="off" value={email} onChange={e=>setEmail(e.target.value)}/></label>
+ <label>Contraseña inicial<input type="password" required minLength={12} maxLength={72} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)}/></label>
+ <p>Usa una contraseña exclusiva con mayúscula, minúscula, número y símbolo. Entrégala de forma privada al vendedor.</p></>}
+ <button type="submit">{edicion?'Guardar nombre':'Crear cuenta de vendedor'}</button>
+ {edicion&&<button type="button" onClick={limpiar}>Cancelar edición</button>}
+ </fieldset></form>
+ <h3>Empleados registrados</h3>
+ {ocupado&&<p role="status">Procesando…</p>}
+ {lista.map(p=><article key={p.id} style={{borderBottom:'1px solid #ccc',padding:'.7rem 0'}}>
+ <strong>{p.nombre}</strong><p>{p.email} · {p.rol==='admin'?'Administración':p.rol==='vendedor'?'Vendedor':p.rol} · {p.vinculado?(p.activo?'Activo':'Inactivo'):'Sin cuenta vinculada'}</p>
+ {p.rol==='vendedor'&&p.vinculado&&<><button type="button" disabled={ocupado} onClick={()=>{setEdicion(p.id);setNombre(p.nombre);setEmail('');setPassword('')}}>Editar nombre</button>{' '}
+ <button type="button" disabled={ocupado} onClick={()=>{if(window.confirm(p.activo?'¿Desactivar vendedor? Se conservará su historial.':'¿Reactivar vendedor?'))void operar({accion:'estado',id:p.id,activo:!p.activo},'Estado actualizado.')}}>{p.activo?'Desactivar':'Reactivar'}</button></>}
+ </article>)}
+ </section>
+}
