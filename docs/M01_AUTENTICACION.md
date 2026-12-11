@@ -31,3 +31,8 @@ El asesor de seguridad señala tres funciones heredadas con search_path mutable 
 
 ## Siguiente incremento
 M02: modelo definitivo de presentaciones, compras, existencias cerradas y abiertas, precios diferenciados, movimientos y ventas atómicas. Mantener los datos heredados y de prueba separados de los datos operativos.
+
+## 2026-12-11 — Continuidad de sesión y navegación
+- Se identificó que cada evento Auth con sesión activaba cargando y desmontaba el panel, perdiendo formularios. Se mantiene el panel durante la revalidación del mismo usuario; cambio de usuario, ausencia de sesión o fallo de perfil retiran el acceso (df56c9c).
+- Se conserva únicamente la pantalla pública y el módulo administrativo por perfil en sessionStorage, con lista de valores permitidos y fallback (e5845f4, a8eb2bd, 68e27de).
+- No se guardan borradores de formularios en almacenamiento local. Una recarga real recupera la pantalla, pero puede perder datos no guardados. Prueba de navegador, compilación y lint pendientes; no se confirma todavía la causa exacta de la vuelta a la portada reportada.
