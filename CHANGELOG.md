@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2026-12-11 — Ficha de proveedor y validaciones visibles
+- Mensajes de validación al agregar ofertas y registrar proveedor; coma o punto decimal admitidos (329844d, d61c6d0). Usuario confirmó registro correcto.
+- Ficha de consulta por defecto con productos registrados, características, presentación y costo; pestañas separadas para modificar costos y agregar productos. Se oculta formulario principal al abrir ficha; se confirma descarte de alta pendiente.
+- Reutilización del formulario de ocho categorías para nuevas ofertas; inserción conjunta sin modificar stock, historial existente, actualización de costos condicionada al valor previo para evitar sobrescrituras concurrentes. Se conservan ofertas libres y vinculadas a SKU.
+- Commits 774aa38 y 7a692ec. Sin migraciones ni borrado de datos. Las secciones antiguas de contactos, marcas y agenda detallada dejan de mostrarse en ficha; datos básicos y días se editan desde directorio. La asociación manual de nuevos SKU existentes ya no se muestra; pendiente integración de ofertas con compras.
+- Pendiente: build/lint y prueba visual de pestañas, persistencia de nuevas ofertas y actualización de costos. El borrador de nuevas ofertas se conserva al cambiar pestaña dentro de la ficha, no al cerrar ficha o recargar.
+
 ## 2026-12-11 — Continuidad de sesión y navegación
 - Se identificó que cada evento Auth con sesión activaba cargando y desmontaba el panel, perdiendo formularios. Se mantiene el panel durante la revalidación del mismo usuario; cambio de usuario, ausencia de sesión o fallo de perfil retiran el acceso (df56c9c).
 - Se conserva únicamente la pantalla pública y el módulo administrativo por perfil en sessionStorage, con lista de valores permitidos y fallback (e5845f4, a8eb2bd, 68e27de).
