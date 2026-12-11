@@ -19,6 +19,17 @@ Deno.serve(async req=>{
   let b
   try{b=JSON.parse(raw)}catch{return respuesta(400,{error:'JSON inválido'})}
   if(!b||typeof b!=='object')return respuesta(400,{error:'Solicitud inválida'})
+  // Registrar operaciones completadas sin guardar contraseñas.
+  async function auditar(empleado:string,accion:string){
+   const {error}=await db.from('m01_empleados_auditoria').insert({actor_id:actor.id,empleado_id:empleado,accion})
+   if(error){console.error('No se pudo registrar auditoría de empleados',accion);return false}
+   return true
+  }
+  if(b.accion==='auditoria'){
+   const {data,error}=await db.from('m01_empleados_auditoria').select('id,actor_id,empleado_id,accion,fecha').order('fecha',{ascending:false}).limit(100)
+   if(error)return respuesta(500,{error:'No se pudo consultar auditoría'})
+   return respuesta(200,{auditoria:data})
+  }
   // No se devuelve ningún hash, token ni contraseña.
   if(b.accion==='listar'){
    const {data,error}=await db.from('usuarios_administrativos').select('id,nombre_completo,email,rol,activo,auth_user_id,fecha_creacion').order('nombre_completo')
@@ -44,7 +55,7 @@ Deno.serve(async req=>{
     if(limpieza.error)console.error('Alta incompleta: requiere revisión administrativa',uid)
     return respuesta(500,{error:'No se pudo vincular el perfil; revisa el directorio antes de reintentar'})
    }
-   return respuesta(201,{id:perfil.data.id})
+   return respuesta(201,{id:perfil.data.id,auditoriaRegistrada:await auditar(perfil.data.id,'crear')})
   }
   // Restablecimiento exclusivo para vendedores activos y vinculados.
   if(b.accion==='restablecer'){
@@ -55,7 +66,7 @@ Deno.serve(async req=>{
    if(consulta||!destino?.auth_user_id)return respuesta(403,{error:'Vendedor activo no disponible'})
    const {error}=await db.auth.admin.updateUserById(destino.auth_user_id,{password})
    if(error)return respuesta(400,{error:'No se pudo restablecer la contraseña'})
-   return respuesta(200,{ok:true})
+   return respuesta(200,{ok:true,auditoriaRegistrada:await auditar(b.id,'restablecer')})
   }
   if(b.accion==='editar'||b.accion==='estado'){
    if(typeof b.id!=='string'||! /^[0-9a-f-]{36}$/i.test(b.id))return respuesta(400,{error:'Empleado inválido'})
@@ -65,7 +76,7 @@ Deno.serve(async req=>{
    const cambios=b.accion==='editar'?{nombre_completo:nombre}:{activo:b.activo}
    const {error}=await db.from('usuarios_administrativos').update(cambios).eq('id',b.id).eq('rol','vendedor').not('auth_user_id','is',null).select('id').single()
    if(error)return respuesta(400,{error:'No se pudo modificar el vendedor'})
-   return respuesta(200,{ok:true})
+   return respuesta(200,{ok:true,auditoriaRegistrada:await auditar(b.id,b.accion==='editar'?'editar':b.activo?'activar':'desactivar')})
   }
   return respuesta(400,{error:'Acción desconocida'})
  }catch{return respuesta(500,{error:'No se pudo completar la operación'})}
