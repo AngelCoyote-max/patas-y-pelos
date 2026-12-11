@@ -1,3 +1,4 @@
+import { leerVista, guardarVista } from '../../lib/navigationState'
 import { useState } from 'react'
 import type { Perfil } from '../../services/auth'
 import { CashRegister, SalesHistory } from '../CashRegister'
@@ -29,7 +30,9 @@ const modulos = [
 
 // La interfaz del gerente separa las operaciones de gestión y las de venta.
 export function AdminDashboard({ perfil }: { perfil: Perfil }) {
-  const [modulo, setModulo] = useState('inventario')
+  const clave='pp:admin:'+perfil.id
+  const [modulo, actualizarModulo] = useState(()=>leerVista(clave,modulos.map(m=>m.id),'inventario'))
+  function setModulo(vista:string){actualizarModulo(vista);guardarVista(clave,vista)}
   return <div className="role-layout admin-layout">
     <nav className="role-navigation" aria-label="Menú administrativo">
       <strong>Administración</strong>
