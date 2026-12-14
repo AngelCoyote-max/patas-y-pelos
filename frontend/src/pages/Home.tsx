@@ -1,4 +1,5 @@
 import { ReferencePhoto, type PhotoKind } from '../components/ReferencePhoto'
+import { PetCarousel } from '../components/PetCarousel'
 import { ProductCard } from '../components/ProductCard'
 import { demoProducts } from '../mocks/products'
 import type { Category, Species } from '../types/product'
@@ -18,9 +19,9 @@ const destacados=['cibau-mini','gato-1','humedo-1','arena-1'].flatMap(id=>demoPr
 export function Home({onCatalog,onGuide}:Props){
  return <div className="shop-home">
  {/* Portada comercial: fotografías referenciales y accesos funcionales. */}
- <section className="shop-hero">
- <div className="shop-hero-copy"><span className="shop-pill">HECHO PARA AMARLOS MÁS</span><h1>Su felicidad<br/>empieza con <em>pequeños cuidados.</em></h1><p>Encuentra alimentos, premios y accesorios para consentir a quienes llenan tu hogar de alegría.</p><div className="actions"><button onClick={()=>onCatalog()}>Explorar tienda →</button><button className="outline" onClick={onGuide}>Conozcamos a tu peludito</button></div><div className="shop-hero-note">🐾 Para cada etapa de su vida</div></div>
- <div className="shop-hero-image"><ReferencePhoto kind="pets"/><span className="shop-sticker">Más patitas,<br/>más amor.</span></div>
+ <PetCarousel onCatalog={species=>onCatalog(species?{species}:{})} onGuide={onGuide}/> 
+ <section className="pet-duo" aria-label="Encuentra productos para tu mascota">
+ {([{kind:'dog',species:'Perro',title:'Club de las colitas felices',text:'¡Hora de pasear, jugar y comer!',emoji:'🦴'},{kind:'cat',species:'Gato',title:'El rincón de los michis',text:'Mucho ronroneo y siete vidas de amor.',emoji:'🐟'}] as const).map(p=><article className={'pet-duo-card '+p.kind} key={p.kind}><div><span className="pet-duo-emoji" aria-hidden="true">{p.emoji}</span><h2>{p.title}</h2><p>{p.text}</p><button onClick={()=>onCatalog({species:p.species})}>Explorar →</button></div><ReferencePhoto kind={p.kind}/></article>)}
  </section>
  <div className="shop-benefits"><div><span>♡</span><strong>Bienestar diario</strong><small>Alimentos y cuidados</small></div><div><span>✦</span><strong>Encuentra sus favoritos</strong><small>Variedad para perros y gatos</small></div><div><span>⌕</span><strong>Compra informada</strong><small>Explora por marca y categoría</small></div></div>
  <section className="shop-section"><div className="shop-heading"><div><span className="eyebrow">TODO PARA ELLOS</span><h2>Compra por categoría</h2></div><button className="shop-text-button" onClick={()=>onCatalog()}>Ver toda la tienda →</button></div><div className="shop-categories">{sections.map(s=><article key={s.title} className="shop-category"><ReferencePhoto kind={s.kind}/><button onClick={()=>onCatalog(s.filtro)}>{s.title} <span>→</span></button><p>{s.desc}</p></article>)}</div><div className="shop-extra-categories"><button className="outline" onClick={()=>onCatalog({category:'Snacks'})}>Snacks y premios →</button><button className="outline" onClick={()=>onCatalog({category:'Higiene'})}>Higiene y cuidado →</button></div></section>
