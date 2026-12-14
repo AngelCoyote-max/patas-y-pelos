@@ -97,3 +97,47 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:1050px){.shop-header .header-inner{grid-template-columns:auto 1fr;gap:.8rem}.shop-header nav{grid-column:1/-1;justify-content:center}.shop-categories{grid-template-columns:repeat(3,minmax(0,1fr))}.shop-category .reference-photo img,.shop-category .photo-fallback{height:150px}.shop-featured{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.storefront .shell{width:calc(100% - 28px)}.shop-header{position:static}.shop-header .header-inner{grid-template-columns:1fr;gap:.7rem}.shop-header nav{justify-content:flex-start;gap:.15rem}.shop-header .nav-button{font-size:.83rem;padding:.5rem .7rem}.shop-hero{grid-template-columns:1fr;gap:.6rem;border-radius:1.4rem}.shop-hero-image .reference-photo img,.shop-hero-image .photo-fallback{height:260px}.shop-benefits{grid-template-columns:1fr;gap:.2rem}.shop-benefits>div{padding:.35rem}.shop-heading{align-items:start;flex-direction:column;gap:.25rem}.shop-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-guide-banner{grid-template-columns:1fr;gap:1rem}.shop-news{align-items:start;flex-direction:column}.shop-footer .shell{grid-template-columns:1fr;gap:1rem}}
 @media(max-width:400px){.shop-featured{grid-template-columns:1fr}.shop-hero h1{font-size:2.25rem}.shop-category .reference-photo img,.shop-category .photo-fallback{height:115px}}
+
+/* Último incremento visual: carrusel temático y tarjetas de mascotas. */
+.pet-carousel{position:relative}
+.pet-slide{min-height:440px}
+.pet-slide.mint{background:radial-gradient(circle at 85% 20%,#ffe7a5,transparent 45%),#dbf2e6}
+.pet-slide.peach{background:radial-gradient(circle at 84% 20%,#fff2ae,transparent 50%),#ffdfcd}
+.pet-slide.lavender{background:radial-gradient(circle at 84% 20%,#ffd9eb,transparent 50%),#e8e1ff}
+.pet-slide.peach h1 em{color:#a34d26}
+.pet-slide.lavender h1 em{color:#6443a0}
+.pet-slide .shop-sticker{max-width:108px;background:#fff7d4}
+.pet-sparkle,.pet-heart{position:absolute;z-index:1;pointer-events:none;line-height:1;text-shadow:0 2px 0 white}
+.pet-sparkle{left:-.7rem;top:16%;font-size:3rem;color:#d28526;transform:rotate(-12deg)}
+.pet-heart{bottom:16%;right:-.6rem;font-size:2.6rem;color:#d65c80;transform:rotate(15deg)}
+.pet-controls{display:flex;justify-content:center;align-items:center;gap:.8rem;padding:.85rem}
+.pet-controls>button{display:grid;place-items:center;width:2.3rem;height:2.3rem;padding:0;border-radius:50%;background:#fff;color:#176c5b;border:1px solid #c7d9cf;font-size:1.4rem}
+.pet-controls .pet-pause{font-size:.95rem}
+.pet-dots{display:flex;align-items:center;gap:.5rem}
+.pet-dots button{width:1.7rem;height:1.7rem;padding:0;border:0;background:transparent;display:grid;place-items:center}
+.pet-dots button:before{content:'';display:block;width:.7rem;height:.7rem;border-radius:999px;background:#a8b8ab;transition:width .2s}
+.pet-dots button[aria-pressed=true]:before{width:1.45rem;background:#176c5b}
+.pet-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pet-duo{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin:1rem 0}
+.pet-duo-card{display:grid;grid-template-columns:1fr .85fr;gap:1rem;align-items:center;overflow:hidden;border-radius:1.5rem;padding:1.25rem;min-width:0}
+.pet-duo-card.dog{background:#ffe3c9}
+.pet-duo-card.cat{background:#e6dfff}
+.pet-duo-card h2{font-size:clamp(1.2rem,2.2vw,1.8rem);margin:.2rem 0}
+.pet-duo-card p{font-size:.9rem;margin-bottom:.8rem}
+.pet-duo-emoji{font-size:2rem;display:inline-block}
+.pet-duo-card button{border-radius:999px;font-size:.85rem}
+.pet-duo-card .reference-photo{border-radius:40% 40% 1rem 1rem;background:#fff9ed}
+.pet-duo-card .reference-photo img,.pet-duo-card .photo-fallback{height:clamp(130px,17vw,210px);object-fit:cover}
+.pet-duo-card .reference-photo figcaption{background:#fff9ed}
+.shop-category:nth-child(1){background:#fff0e0}
+.shop-category:nth-child(2){background:#f1eaff}
+.shop-category:nth-child(3){background:#e8f6df}
+.shop-category:nth-child(4){background:#ffe8ed}
+.shop-category:nth-child(5){background:#e2f3f8}
+.shop-category:nth-child(6){background:#fff1ce}
+.shop-category .reference-photo img{transition:transform .25s ease}
+.shop-category:hover .reference-photo img{transform:scale(1.05)}
+.shop-guide-banner{background:linear-gradient(120deg,#e6e1ff,#ffe8c9)}
+.shop-news{background:#fff0e6;border-color:#e0b99d}
+@media(prefers-reduced-motion:no-preference){.pet-slide{animation:pet-slide-in .4s ease-out both}@keyframes pet-slide-in{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}.pet-duo-card:hover .pet-duo-emoji{animation:pet-wiggle .45s ease-in-out}@keyframes pet-wiggle{0%,100%{transform:rotate(0)}35%{transform:rotate(-12deg)}70%{transform:rotate(12deg)}}}
+@media(max-width:700px){.pet-slide{min-height:0}.pet-duo{grid-template-columns:1fr}.pet-duo-card .reference-photo img,.pet-duo-card .photo-fallback{height:155px}.pet-sparkle{font-size:2rem;left:0}.pet-heart{font-size:2rem;right:0}}
